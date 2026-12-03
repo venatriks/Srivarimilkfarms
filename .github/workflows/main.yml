@@ -49,6 +49,11 @@ jobs:
           # Generate page-specific SEO metadata and HTML
           node scripts/generate-route-pages.mjs
 
+          # Preserve standalone privacy policy for external crawlers
+          mkdir -p dist/privacy-policy
+          cp public/privacy-policy/index.html dist/privacy-policy/index.html
+          cmp public/privacy-policy/index.html dist/privacy-policy/index.html
+
           # Keep fallback for unknown routes
           cp dist/index.html dist/404.html
 
