@@ -1,3 +1,4 @@
+import WhatsAppBudget from '../components/WhatsAppBudget';
 import AdminWhatsApp from '../components/AdminWhatsApp';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -1300,7 +1301,12 @@ export const AdminDashboard = () => {
         WhatsApp Messaging
       </button>
 
-      {activeTab === 'whatsapp' && <AdminWhatsApp />}
+      {activeTab === 'whatsapp' && (
+          <>
+            <WhatsAppBudget />
+            <AdminWhatsApp />
+          </>
+        )}
 
       {/* TAB 1: Daily Milk Distribution Manifest */}
       {activeTab === 'distribution' && (
