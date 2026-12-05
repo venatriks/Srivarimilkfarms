@@ -1,3 +1,4 @@
+import { CustomerProfile, CustomerOrders } from '../components/CustomerAccountTabs';
 import WhatsAppVerification from '../components/WhatsAppVerification';
 import { HistoricalInvoices } from '../components/HistoricalInvoices';
 import React, { useMemo, useState } from 'react';
@@ -77,6 +78,7 @@ const getNextRecurringDate = (startDate, frequency) => {
 
 export const CustomerDashboard = () => {
   const navigate = useNavigate();
+  const [accountTab, setAccountTab] = useState("subscriptions");
 
   const {
     user,
@@ -384,6 +386,12 @@ export const CustomerDashboard = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <nav aria-label="Customer dashboard" className="flex flex-wrap gap-2 mb-6">
+        {[["subscriptions","Subscriptions"],["orders","My Orders"],["profile","My Profile"]].map(([id,label])=><button key={id} type="button" aria-pressed={accountTab===id} onClick={()=>setAccountTab(id)} className={`px-4 py-3 rounded-xl border ${accountTab===id?'bg-[#0F3E2E] text-white':'bg-white'}`}>{label}</button>)}
+      </nav>
+      {accountTab==='profile' && <CustomerProfile key={user.id}/>}
+      {accountTab==='orders' && <CustomerOrders key={user.id}/>}
+      <div hidden={accountTab!=='subscriptions'}>
       <WhatsAppVerification />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN */}
@@ -1023,6 +1031,7 @@ export const CustomerDashboard = () => {
             </form>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

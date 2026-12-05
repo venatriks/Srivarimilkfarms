@@ -1910,6 +1910,16 @@ export const AdminDashboard = () => {
                           <strong className="text-[#042B1B] block">{u.name}</strong>
                           <span className="text-[10px] text-stone-500 block">{u.email}</span>
                           <span className="text-[10px] text-stone-400">{u.phone}</span>
+                          {u.role==='customer' && <button type="button" className="block underline text-emerald-800" onClick={async()=>{
+                            const entered=window.prompt('New Indian mobile number for '+u.name,u.phone||'');
+                            if(entered===null)return;
+                            const digits=entered.replace(/[\s()-]/g,'').replace(/^\+91/,'');
+                            if(!/^[6-9]\d{9}$/.test(digits)){showToast('Enter a valid 10-digit Indian mobile number.','error');return;}
+                            const phone='+91'+digits;
+                            if(!window.confirm('Update mobile number and reset WhatsApp verification?'))return;
+                            try {const ok=await updateDbUser(u.id,{phone});if(ok)showToast('Mobile number updated.','success');}catch(e){showToast(e.message||'Update failed','error');}
+                          }}>Change mobile</button>}
+
                         </td>
                         <td className="py-3 px-3">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800'
