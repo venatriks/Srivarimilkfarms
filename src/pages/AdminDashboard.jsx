@@ -15,6 +15,29 @@ import {
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
 
+const resolveOrderProductName = (item, products = []) => {
+  const savedName = [
+    item.name,
+    item.product_name,
+    item.productName
+  ].find(value =>
+    typeof value === 'string' && value.trim()
+  );
+
+  if (savedName) return savedName.trim();
+
+  const id = item.product_id ?? item.productId ?? item.id;
+
+  const product = products.find(
+    p => id != null && String(p.id) === String(id)
+  );
+
+  return product?.name ||
+    (id != null
+      ? `Product ID: ${id}`
+      : 'Product name unavailable');
+};
+
 export const AdminDashboard = () => {
   const navigate = useNavigate();
   const {
@@ -3797,7 +3820,7 @@ export const AdminDashboard = () => {
                         <div className="space-y-1">
                           {(ord.items || []).map((item, idx) => (
                             <span key={idx} className="inline-block bg-stone-100 text-stone-800 px-2 py-0.5 rounded text-[11px] font-medium mr-1 mb-1 border border-stone-200">
-                              {item.name} x{item.quantity} (₹{item.price * item.quantity})
+                              {resolveOrderProductName(item, products)} x{item.quantity} (₹{item.price * item.quantity})
                             </span>
                           ))}
                         </div>
@@ -3975,7 +3998,7 @@ export const AdminDashboard = () => {
                 <div className="divide-y divide-amber-200/50">
                   {(selectedOneTimeOrderDetails.items || []).map((item, i) => (
                     <div key={i} className="py-2 flex justify-between">
-                      <span className="font-medium text-stone-800">{item.name} x {item.quantity}</span>
+                      <span className="font-medium text-stone-800">{resolveOrderProductName(item, products)} x {item.quantity}</span>
                       <span className="font-bold text-[#042B1B]">₹{item.price * item.quantity}</span>
                     </div>
                   ))}
