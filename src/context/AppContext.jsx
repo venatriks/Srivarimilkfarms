@@ -3182,6 +3182,7 @@ export const AppProvider = ({ children }) => {
       updates
     ) => {
       const dbUpdates = {};
+      if (updates.description !== undefined) dbUpdates.description = String(updates.description).trim();
 
       if (
         updates.price !==
@@ -3275,9 +3276,6 @@ export const AppProvider = ({ children }) => {
     };
 
   const addProduct = async newProdData => {
-    const prodId =
-      newProdData.id ||
-      `p-${Date.now()}-${crypto.randomUUID()}`;
 
     const initialStock = Number(newProdData.initialStock);
 
@@ -3293,7 +3291,7 @@ export const AppProvider = ({ children }) => {
     const { error } = await supabase.rpc(
       'create_product_with_initial_stock',
       {
-        p_product_id: prodId,
+        p_product_id: null,
         p_name: newProdData.name,
         p_category: newProdData.category,
         p_price: Number(newProdData.price || 0),

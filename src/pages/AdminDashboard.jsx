@@ -2024,6 +2024,21 @@ export const AdminDashboard = () => {
                   </div>
                 </div>
 
+                <form key={`${prod.id}:${prod.description}`} className="space-y-2" onSubmit={async (e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  const button = form.querySelector('button[type="submit"]');
+                  const description = String(new FormData(form).get('description') || '').trim();
+                  button.disabled = true;
+                  try { await updateProductStockOrPrice(prod.id, { description }); }
+                  finally { button.disabled = false; }
+                }}>
+                  <p className="text-xs text-stone-500">Product ID: {prod.id}</p>
+                  <label htmlFor={`description-${prod.id}`} className="text-xs font-medium text-stone-600">Product description</label>
+                  <textarea id={`description-${prod.id}`} name="description" defaultValue={prod.description || ''} rows={3} className="w-full rounded-lg border border-stone-300 p-2 text-sm" />
+                  <button type="submit" className="rounded-lg bg-[#042B1B] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Save description</button>
+                </form>
+
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3 border-t border-stone-200 text-xs">
                   <div>
                     <label className="text-stone-500 block font-medium">Price (₹)</label>
