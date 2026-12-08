@@ -33,7 +33,9 @@ import {
 import { useApp } from '../context/AppContext';
 
 import { supabase } from '../lib/supabase';
-import { loadRazorpay } from '../lib/razorpayCheckout';
+import { loadRazorpay, openSubscriptionRazorpay } from '../lib/razorpayCheckout';
+import { createSubscriptionPaymentOrder } from '../lib/subscriptionPayment';
+import { runPrepaidCheckout } from '../lib/directPrepaidCheckout.mjs';
 
 
 
@@ -161,6 +163,7 @@ export const CheckoutModal = () => {
     placeOrder,
 
     createSubscription,
+    fetchSubscriptions,
 
     showToast,
 
@@ -550,6 +553,57 @@ export const CheckoutModal = () => {
 
     if (prepaidRequired && paymentMethod !== 'upi') {
       setSubmitError('Prepaid subscriptions require online payment.');
+      return;
+    }
+
+    if (prepaidRequired) {
+      if (subscriptionItems.length !== 1 || oneTimeItems.length !== 0) {
+        setSubmitError('Please check out one prepaid subscription at a time, separately from one-time orders.');
+        return;
+      }
+      if (!quoteReady || !Number.isSafeInteger(subscriptionPaise) || subscriptionPaise < 100) {
+        setSubmitError('Select a valid subscription plan before paying.');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const item = subscriptionItems[0];
+        const plan = {
+          productId: String(item.productId || item.product_id || item.product?.id || item.id),
+          quantity: Number(item.quantity), frequency: deliveryFrequencies[item.id],
+          startDate: subscriptionStartDate, planDays: subscriptionPlanDays,
+          deliverySlot, consent: subscriptionWhatsappConsent === true && validRegisteredWhatsappPhone
+        };
+        const result = await runPrepaidCheckout({
+          storage: localStorage, locks: navigator.locks, customerId: user.id,
+          plan, expectedPaise: subscriptionPaise,
+          create: () => createSubscription({ item: { ...item, frequency: plan.frequency,
+            startDate: plan.startDate, planDays: plan.planDays, billingType: 'prepaid',
+            whatsappConsent: plan.consent }, deliverySlot }),
+          status: async id => {
+            const { data, error } = await supabase.auth.getSession();
+            if (error || data?.session?.user?.id !== user.id) throw new Error('Please sign in again.');
+            const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/payments/subscription/status?subscription_id=${encodeURIComponent(id)}`, {
+              headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: 'no-store'
+            });
+            if (!response.ok) throw new Error('Payment status unavailable. Retry this checkout without creating another subscription.');
+            return response.json();
+          },
+          order: id => createSubscriptionPaymentOrder(id),
+          open: order => openSubscriptionRazorpay({ order, customer: { name: customerName, email: customerEmail, phone } }),
+          onPaid: () => { clearCart(); setCheckoutOpen(false); },
+          sleep: ms => new Promise(resolve => setTimeout(resolve, ms))
+        });
+        if (result === 'paid') {
+          showToast('Subscription payment verified. Deliveries remain subject to approval and eligibility.', 'success');
+          try { await fetchSubscriptions(); } catch (error) { console.warn('Subscription refresh unavailable', error); }
+        } else {
+          setSubmitError(result === 'dismissed' ? 'Payment not completed. Retry this checkout to resume the same subscription.' : 'Payment verification pending. Retry this checkout to check status; do not create another subscription.');
+        }
+      } catch (error) {
+        setSubmitError(error?.message || 'Unable to complete prepaid checkout.');
+        showToast(error?.message || 'Unable to complete prepaid checkout.', 'error');
+      } finally { setSubmitting(false); }
       return;
     }
 
@@ -2086,12 +2140,12 @@ export const CheckoutModal = () => {
 
 
 
-              <div className="flex justify-between font-bold text-[#0F3E2E]">
+              {cart.some(item => item.buyType !== 'subscription') && <div className="flex justify-between font-bold text-[#0F3E2E]">
 
                 <span>One-time items total</span>
                 <span>₹{money(oneTimePaise)}</span>
 
-              </div>
+              </div>}
 
 
 
@@ -2101,7 +2155,7 @@ export const CheckoutModal = () => {
                 <div className="flex justify-between"><span>Scheduled deliveries</span><span>{q.deliveries ?? 'Select frequency'}</span></div>
                 <div className="flex justify-between"><span>{prepaidRequired ? 'Prepaid plan amount' : 'Estimated postpaid plan amount'}</span><span>{q.total === null ? '—' : `₹${money(q.total)}`}</span></div>
               </div>)}
-              {hasSubscriptionItem && <p className="text-stone-600">{prepaidRequired ? 'Subscription payment is completed separately through the customer dashboard. Final amount is verified by the server.' : 'Postpaid billing depends on actual deliveries and applicable adjustments.'}</p>}
+              {hasSubscriptionItem && <p className="text-stone-600">{prepaidRequired ? 'Pay the full prepaid plan amount through Razorpay here. Final amount is verified by the server. If payment is interrupted, retry the same checkout.' : 'Postpaid billing depends on actual deliveries and applicable adjustments.'}</p>}
               <div className="flex justify-between text-emerald-800">
 
                 <span>Chilled Doorstep Morning Delivery</span>
@@ -2114,11 +2168,11 @@ export const CheckoutModal = () => {
 
               <div className="flex justify-between text-stone-700 pt-2 border-t border-amber-200 text-sm font-bold">
 
-                <span>{hasSubscriptionItem ? 'One-time amount payable now' : 'Total Payable Amount'}</span>
+                <span>{prepaidRequired ? 'Total prepaid amount payable now' : hasSubscriptionItem ? 'One-time amount payable now' : 'Total Payable Amount'}</span>
 
                 <span className="text-[#0F3E2E] text-base">
 
-                  ₹{money(oneTimePaise)}
+                  {prepaidRequired && !quoteReady ? 'Select frequency' : `₹${money(prepaidRequired ? subscriptionPaise + oneTimePaise : oneTimePaise)}`}
 
                 </span>
 
@@ -2126,7 +2180,7 @@ export const CheckoutModal = () => {
 
 
 
-              {hasSubscriptionItem && <div className="flex justify-between font-bold text-[#0F3E2E]"><span>{prepaidRequired ? 'Total prepaid subscription amount' : 'Estimated postpaid subscription total'}</span><span>{quoteReady ? `₹${money(subscriptionPaise)}` : 'Select frequency'}</span></div>}
+              {hasSubscriptionItem && !prepaidRequired && <div className="flex justify-between font-bold text-[#0F3E2E]"><span>Estimated postpaid subscription total</span><span>{quoteReady ? `₹${money(subscriptionPaise)}` : 'Select frequency'}</span></div>}
             </div>
 
 
@@ -2155,13 +2209,14 @@ export const CheckoutModal = () => {
             </span>
           </label>
 
+          {prepaidRequired && (subscriptionCartItems.length !== 1 || cart.length !== 1) && <p className="text-sm text-red-700">Please check out one prepaid subscription at a time, separately from one-time orders.</p>}
           {/* Submit Button */}
 
           <button
 
             type="submit"
 
-            disabled={submitting}
+            disabled={submitting || (prepaidRequired && (!quoteReady || subscriptionCartItems.length !== 1 || cart.length !== 1))}
 
             className="w-full py-4 bg-[#0F3E2E] text-white rounded-2xl font-bold text-sm uppercase tracking-wider hover:bg-[#18523f] shadow-xl border border-[#D4AF37]/30 transition-transform active:scale-98 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed"
 
@@ -2183,7 +2238,7 @@ export const CheckoutModal = () => {
 
                 <CheckCircle className="w-5 h-5 text-[#D4AF37]" />
 
-                <span>Confirm Order & Schedule Delivery</span>
+                <span>{prepaidRequired ? (quoteReady ? `Proceed to Pay ₹${money(subscriptionPaise + oneTimePaise)}` : 'Select subscription frequency') : 'Confirm Order & Schedule Delivery'}</span>
 
               </>
 
