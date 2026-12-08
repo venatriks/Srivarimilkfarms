@@ -595,7 +595,7 @@ export const CheckoutModal = () => {
           sleep: ms => new Promise(resolve => setTimeout(resolve, ms))
         });
         if (result === 'paid') {
-          showToast('Subscription payment verified. Deliveries remain subject to approval and eligibility.', 'success');
+          showToast('Prepaid payment verified. Your subscription has been approved and activated.', 'success');
           try { await fetchSubscriptions(); } catch (error) { console.warn('Subscription refresh unavailable', error); }
         } else {
           setSubmitError(result === 'dismissed' ? 'Payment not completed. Retry this checkout to resume the same subscription.' : 'Payment verification pending. Retry this checkout to check status; do not create another subscription.');

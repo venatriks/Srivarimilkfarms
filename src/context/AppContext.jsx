@@ -2705,15 +2705,28 @@ export const AppProvider = ({ children }) => {
          * This makes the new subscription available
          * to the customer dashboard AND admin dashboard.
          */
-        await fetchSubscriptions();
+        // The subscription row is already committed at this point. Refreshing
+        // dashboards or writing the audit log must not turn a successful RPC
+        // into a false creation failure (which could strand checkout recovery).
+        try {
+          await fetchSubscriptions();
+        } catch (refreshError) {
+          console.warn('Subscription created; dashboard refresh will retry:', refreshError);
+        }
 
-        await logAction(
-          'SUBSCRIPTION_CREATED',
-          `Subscription created for ${product.name}: ${quantity} ${product.unit || 'Liter'} / ${frequency}`
-        );
+        try {
+          await logAction(
+            'SUBSCRIPTION_CREATED',
+            `Subscription created for ${product.name}: ${quantity} ${product.unit || 'Liter'} / ${frequency}`
+          );
+        } catch (auditError) {
+          console.warn('Subscription created; audit log write failed:', auditError);
+        }
 
         showToast(
-          'Subscription request submitted.Awaiting payment(if prepaid) and admin approval.',
+          billingType === 'prepaid'
+            ? 'Subscription created. Complete verified online payment to activate it automatically.'
+            : 'Subscription request submitted. Admin approval is required before deliveries begin.',
           'success'
         );
 

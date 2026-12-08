@@ -1909,9 +1909,17 @@ export const AdminDashboard = () => {
                         <td className="px-4 py-4 align-top">{subscription.startDate || '—'}</td>
                         <td className="px-4 py-4 align-top font-bold text-[#042B1B]">₹{Number(subscription.pricePerDay || 0).toLocaleString('en-IN')}</td>
                         <td className="px-4 py-4 align-top">
-                          <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold ${subscription.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                            {subscription.status || 'Active'}
-                          </span>
+                          {(() => {
+                            const awaitingPrepaidPayment =
+                              subscription.billingType === 'prepaid' &&
+                              subscription.status === 'Paused' &&
+                              subscription.approvalStatus === 'Pending';
+                            return (
+                              <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold ${subscription.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                                {awaitingPrepaidPayment ? 'Awaiting payment' : subscription.status || 'Active'}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 py-4 align-top">
                           <div className="flex flex-col items-start gap-2">
@@ -1919,7 +1927,11 @@ export const AdminDashboard = () => {
                                 ? 'text-emerald-700'
                                 : 'text-amber-700'
                               }`}>
-                              {subscription.approvalStatus || 'Pending'}
+                              {subscription.billingType === 'prepaid' &&
+                               subscription.status === 'Paused' &&
+                               subscription.approvalStatus === 'Pending'
+                                ? 'Automatic after payment'
+                                : subscription.approvalStatus || 'Pending'}
                             </span>
 
                             {subscription.billingType === 'postpaid' &&

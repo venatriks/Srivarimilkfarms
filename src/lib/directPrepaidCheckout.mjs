@@ -23,7 +23,7 @@ export async function runPrepaidCheckout({storage, locks, customerId, plan, expe
       if (String(state?.subscription_id) !== String(id) || state.billing_type !== 'prepaid' || state.recurring || state.monthly) throw new Error('Unexpected subscription payment status. Contact support.');
       return state;
     };
-    const paid = state => state.invoice?.status === 'paid' && state.payment_attempt?.status === 'captured';
+    const paid = state => state.invoice?.status === 'paid' && state.payment_attempt?.status === 'captured' && state.subscription_status === 'Active' && state.approval_status === 'Approved';
     const finish = () => { onPaid(); storage.removeItem(key); return 'paid'; };
     let state = await read();
     if (paid(state)) return finish();
