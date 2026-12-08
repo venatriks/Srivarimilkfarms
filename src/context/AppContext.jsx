@@ -1,3 +1,4 @@
+import { calculatePack } from '../lib/productPacks.mjs';
 import { API_BASE_URL } from '../lib/apiConfig';
 import React, {
   createContext,
@@ -891,12 +892,15 @@ export const AppProvider = ({ children }) => {
               )
               ];
 
-            return mapSubscription({
-              subscription,
-              product,
-              customer,
-              currentUser: user
-            });
+            return {
+              ...mapSubscription({
+                subscription,
+                product,
+                customer,
+                currentUser: user
+              }),
+              customerArchivedAt: subscription.customer_archived_at ?? null
+            };
           });
 
         setSubscriptions(mapped);
@@ -1820,7 +1824,8 @@ export const AppProvider = ({ children }) => {
     product,
     quantity = 1,
     buyType = 'one-time',
-    frequency = 'daily'
+    frequency = 'daily',
+    pack = null
   ) => {
     const currentProduct = products.find(
       p => String(p.id) === String(product?.id)
@@ -1828,9 +1833,31 @@ export const AppProvider = ({ children }) => {
 
     const requestedQuantity = Number(quantity);
 
+    if (pack) {
+      try {
+        const calculated = calculatePack(
+          String(currentProduct?.id),
+          Number(pack.size),
+          Number(pack.count),
+          Number(currentProduct?.price)
+        );
+
+        if (calculated.quantity !== requestedQuantity) {
+          throw new Error('Invalid pack quantity');
+        }
+      } catch (error) {
+        showToast(error.message, 'error');
+        return false;
+      }
+    } else if (!Number.isSafeInteger(requestedQuantity)) {
+      showToast('Select a valid product pack.', 'error');
+      return false;
+    }
+
+
     if (!currentProduct ||
-        currentProduct.inStock === false ||
-        Number(currentProduct.stockCount || 0) <= 0) {
+      currentProduct.inStock === false ||
+      Number(currentProduct.stockCount || 0) <= 0) {
       showToast(
         'This product is currently out of stock.',
         'error'
@@ -1838,14 +1865,14 @@ export const AppProvider = ({ children }) => {
       return false;
     }
 
-    if (!Number.isInteger(requestedQuantity) ||
-        requestedQuantity <= 0) {
+    if (!Number.isFinite(requestedQuantity) ||
+      requestedQuantity <= 0) {
       showToast('Invalid product quantity.', 'error');
       return false;
     }
 
     if (buyType === 'subscription' &&
-        !currentProduct.subscriptionAvailable) {
+      !currentProduct.subscriptionAvailable) {
       showToast(
         'This product is not available for subscription.',
         'error'
@@ -1863,12 +1890,29 @@ export const AppProvider = ({ children }) => {
       );
 
     if (existingQuantity + requestedQuantity >
-        Number(currentProduct.stockCount || 0)) {
+      Number(currentProduct.stockCount || 0)) {
       showToast(
         'Requested quantity exceeds available stock.',
         'error'
       );
       return false;
+    }
+
+
+
+    if (pack) {
+      const existingPack = cart.find(item =>
+        item.id ===
+        `${currentProduct.id}-${buyType}-${frequency}-${pack.size}`
+      );
+
+      if (
+        Number(existingPack?.packCount || 0) +
+        Number(pack.count) > 100
+      ) {
+        showToast('Maximum 100 packs per selection.', 'error');
+        return false;
+      }
     }
 
     product = currentProduct;
@@ -1889,7 +1933,7 @@ export const AppProvider = ({ children }) => {
 
     setCart(prevCart => {
       const cartItemId =
-        `${product.id}-${buyType}-${frequency}`;
+        `${product.id}-${buyType}-${frequency}${pack ? `-${pack.size}` : ""}`;
 
       const existingIndex =
         prevCart.findIndex(
@@ -1911,6 +1955,9 @@ export const AppProvider = ({ children }) => {
           ...updated[
           existingIndex
           ],
+          packCount: pack
+            ? Number(updated[existingIndex].packCount || 0) + Number(pack.count)
+            : null,
           quantity:
             Number(
               updated[
@@ -1933,6 +1980,8 @@ export const AppProvider = ({ children }) => {
             Number(quantity),
           buyType,
           frequency,
+          packSize: pack?.size ?? null,
+          packCount: pack?.count ?? null,
           startDate:
             new Date()
               .toISOString()
@@ -1975,6 +2024,72 @@ export const AppProvider = ({ children }) => {
 
       if (!target) return;
 
+      if (target.packSize != null) {
+        const change = Number(delta);
+        const size = Number(target.packSize);
+        const count = Number(target.packCount) + change;
+
+        if (
+          !Number.isSafeInteger(change) ||
+          !Number.isSafeInteger(count) ||
+          count < 1 || count > 100
+        ) {
+          showToast('Pack count must be between 1 and 100.', 'info');
+          return;
+        }
+
+        const currentProduct = products.find(
+          p => String(p.id) === String(target.productId)
+        );
+
+        let calculated;
+
+        try {
+          calculated = calculatePack(
+            String(target.productId),
+            size,
+            count,
+            Number(currentProduct?.price ?? target.product?.price)
+          );
+        } catch (error) {
+          showToast(error.message, 'error');
+          return;
+        }
+
+        const otherQuantity = cart
+          .filter(item =>
+            item.id !== target.id &&
+            String(item.productId) === String(target.productId)
+          )
+          .reduce(
+            (sum, item) => sum + Number(item.quantity || 0),
+            0
+          );
+
+        if (change > 0 && (
+          !currentProduct ||
+          currentProduct.inStock === false ||
+          otherQuantity + calculated.quantity >
+            Number(currentProduct.stockCount || 0)
+        )) {
+          showToast('Insufficient product stock.', 'error');
+          return;
+        }
+
+        setCart(prev => prev.map(item =>
+          item.id === cartItemId
+            ? {
+                ...item,
+                product: currentProduct || item.product,
+                packCount: count,
+                quantity: calculated.quantity
+              }
+            : item
+        ));
+
+        return;
+      }
+
       if (Number(delta) > 0) {
         const currentProduct = products.find(
           p => String(p.id) === String(target.productId)
@@ -1990,9 +2105,9 @@ export const AppProvider = ({ children }) => {
           );
 
         if (!currentProduct ||
-            currentProduct.inStock === false ||
-            totalQuantity + Number(delta) >
-              Number(currentProduct.stockCount || 0)) {
+          currentProduct.inStock === false ||
+          totalQuantity + Number(delta) >
+          Number(currentProduct.stockCount || 0)) {
           showToast(
             'Insufficient product stock.',
             'error'
@@ -2033,30 +2148,39 @@ export const AppProvider = ({ children }) => {
   };
 
   const cartTotal =
-    cart.reduce(
-      (total, item) =>
-        total +
-        Number(
-          item.product?.price ||
-          0
-        ) *
-        Number(
-          item.quantity ||
-          0
-        ),
-      0
-    );
+    cart.reduce((total, item) => {
+      const product = products.find(
+        p => String(p.id) === String(item.productId)
+      ) || item.product;
 
-  const cartItemCount =
-    cart.reduce(
-      (total, item) =>
-        total +
-        Number(
-          item.quantity ||
-          0
-        ),
-      0
-    );
+      if (item.packSize != null) {
+        try {
+          return total + calculatePack(
+            String(item.productId),
+            Number(item.packSize),
+            Number(item.packCount),
+            Number(product?.price)
+          ).totalPaise;
+        } catch {
+          return total + Math.round(
+            Number(product?.price || 0) *
+            Number(item.quantity || 0) * 100
+          );
+        }
+      }
+
+      return total + Math.round(
+        Number(product?.price || 0) *
+        Number(item.quantity || 0) * 100
+      );
+    }, 0) / 100;
+
+  const cartItemCount = cart.reduce(
+    (total, item) => total + Number(
+      item.packCount ?? item.quantity ?? 0
+    ),
+    0
+  );
 
   /*
    * ------------------------------------------------------------
@@ -2455,8 +2579,13 @@ export const AppProvider = ({ children }) => {
 
         if (
           !productId ||
-          !Number.isInteger(
-            quantity
+          (
+            !Number.isFinite(quantity) ||
+            quantity > 1000 ||
+            Math.abs(
+              quantity * 1000 -
+              Math.round(quantity * 1000)
+            ) > 0.000001
           ) ||
           quantity <= 0
         ) {
@@ -2523,27 +2652,9 @@ export const AppProvider = ({ children }) => {
          * Store "daily" in the database because
          * subscriptions.frequency has default "daily".
          */
-        const fixedIntervalProduct =
-          ['p2', 'p3', 'p5'].includes(String(productId));
-
-        const frequency = fixedIntervalProduct
-          ? item?.frequency
-          : item?.frequency === 'alternate'
-            ? 'alternate'
-            : 'daily';
-
-        if (
-          fixedIntervalProduct &&
-          ![
-            'every_7_days',
-            'every_15_days',
-            'every_30_days'
-          ].includes(frequency)
-        ) {
-          throw new Error(
-            'Please select a valid recurring delivery interval.'
-          );
-        }
+        const approvalRequired = ['p2', 'p3', 'p5'].includes(String(productId));
+        const frequency = item?.frequency;
+        if (!['daily', 'alternate'].includes(frequency)) throw new Error('Choose daily or alternate-day delivery.');
         /*
          * Subscription billing plan is mandatory.
          * Never silently default to prepaid or postpaid.
@@ -2557,21 +2668,8 @@ export const AppProvider = ({ children }) => {
           );
         }
 
-        if (fixedIntervalProduct) {
-          if (billingType !== 'prepaid') {
-            throw new Error(
-              'Recurring product subscriptions must be prepaid.'
-            );
-          }
-        } else if (
-          ![7, 10, 15, 30].includes(planDays) ||
-          item?.planDays == null ||
-          item?.planDays === ''
-        ) {
-          throw new Error(
-            'Please select a valid subscription duration.'
-          );
-        }
+        if (approvalRequired && billingType !== 'prepaid') throw new Error('This product requires prepaid billing.');
+        if (![7, 15, 30, 60, 180, 365].includes(planDays)) throw new Error('Select a valid subscription duration.');
 
         const {
           data: createdSubscription,
@@ -2586,7 +2684,7 @@ export const AppProvider = ({ children }) => {
               deliverySlot || DEFAULT_DELIVERY_SLOT,
             p_start_date: item?.startDate || null,
             p_billing_type: billingType,
-            p_plan_days: fixedIntervalProduct ? null : planDays,
+            p_plan_days: planDays,
             p_whatsapp_consent: item?.whatsappConsent === true
           }
         );
@@ -2821,7 +2919,7 @@ export const AppProvider = ({ children }) => {
       console.error('Subscription deletion audit logging failed:', logError);
     }
 
-    showToast('Cancelled subscription permanently deleted.');
+    showToast('Cancelled subscription removed from your dashboard.');
     return true;
   };
 
@@ -2841,9 +2939,9 @@ export const AppProvider = ({ children }) => {
 
       if (
         !user?.id ||
-        !Number.isInteger(
-          quantity
-        ) ||
+        !Number.isFinite(quantity) ||
+        Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-7 ||
+        quantity > 1000 ||
         quantity <= 0
       ) {
         showToast(
@@ -3144,7 +3242,16 @@ export const AppProvider = ({ children }) => {
     try {
       const quantity = Number(newStock);
 
-      if (!Number.isSafeInteger(quantity) || quantity < 0) {
+      if ((
+        !Number.isFinite(quantity) ||
+        !Number.isSafeInteger(
+          Math.round(quantity * 1000)
+        ) ||
+        Math.abs(
+          quantity * 1000 -
+          Math.round(quantity * 1000)
+        ) > 0.000001
+      ) || quantity < 0) {
         showToast('Enter a valid non-negative stock quantity.', 'error');
         return false;
       }
@@ -3182,7 +3289,6 @@ export const AppProvider = ({ children }) => {
       updates
     ) => {
       const dbUpdates = {};
-      if (updates.description !== undefined) dbUpdates.description = String(updates.description).trim();
 
       if (
         updates.price !==
@@ -3276,11 +3382,23 @@ export const AppProvider = ({ children }) => {
     };
 
   const addProduct = async newProdData => {
+    const prodId =
+      newProdData.id ||
+      `p-${Date.now()}-${crypto.randomUUID()}`;
 
     const initialStock = Number(newProdData.initialStock);
 
     if (
-      !Number.isSafeInteger(initialStock) ||
+      (
+        !Number.isFinite(initialStock) ||
+        !Number.isSafeInteger(
+          Math.round(initialStock * 1000)
+        ) ||
+        Math.abs(
+          initialStock * 1000 -
+          Math.round(initialStock * 1000)
+        ) > 0.000001
+      ) ||
       initialStock < 0 ||
       initialStock > 2147483647
     ) {
@@ -3291,7 +3409,7 @@ export const AppProvider = ({ children }) => {
     const { error } = await supabase.rpc(
       'create_product_with_initial_stock',
       {
-        p_product_id: null,
+        p_product_id: prodId,
         p_name: newProdData.name,
         p_category: newProdData.category,
         p_price: Number(newProdData.price || 0),
@@ -3793,11 +3911,93 @@ export const AppProvider = ({ children }) => {
       );
       error = result.error;
     } else if (newStatus === 'Cancelled') {
-      const result = await supabase.rpc(
-        'cancel_one_time_order',
-        { p_order_id: orderId }
-      );
-      error = result.error;
+      try {
+        const { data: order, error: orderError } = await supabase
+          .from('one_time_orders')
+          .select('id, payment_method, payment_status, status')
+          .eq('id', orderId)
+          .single();
+
+        if (orderError || !order) {
+          throw new Error(
+            orderError?.message || 'Order not found.'
+          );
+        }
+
+        if (order.status === 'Delivered') {
+          throw new Error(
+            'Delivered orders cannot be cancelled.'
+          );
+        }
+
+        if (order.status === 'Cancelled') {
+          throw new Error(
+            'Order is already cancelled.'
+          );
+        }
+
+        if (order.payment_method === 'Cash on Delivery') {
+          const result = await supabase.rpc(
+            'cancel_one_time_order',
+            { p_order_id: orderId }
+          );
+
+          if (result.error) {
+            throw result.error;
+          }
+
+        } else if (order.payment_method === 'Razorpay') {
+
+          if (order.payment_status === 'Paid') {
+            throw new Error(
+              'Use the item-removal refund workflow for paid Razorpay orders.'
+            );
+          }
+
+          const {
+            data,
+            error: sessionError
+          } = await supabase.auth.getSession();
+
+          const token = data?.session?.access_token;
+
+          if (sessionError || !token) {
+            throw new Error('Please sign in again.');
+          }
+
+          const response = await fetch(
+            `${API_BASE_URL.replace(/\/$/, '')}/payments/one-time/status`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                action: 'admin_cancel',
+                order_id: orderId
+              })
+            }
+          );
+
+          const result = await response.json().catch(() => null);
+
+          if (!response.ok || result?.cancelled !== true) {
+            throw new Error(
+              result?.error ||
+              'Cancellation could not be verified.'
+            );
+          }
+
+        } else {
+          throw new Error(
+            'Unsupported payment method. Cancellation blocked.'
+          );
+        }
+
+      } catch (cancelError) {
+        error = cancelError;
+      }
     } else if (
       ['Confirmed', 'Processing', 'In Transit'].includes(newStatus)
     ) {

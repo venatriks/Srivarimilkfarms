@@ -1,31 +1,57 @@
+import { calculatePack, packLabel } from '../lib/productPacks.mjs';
 import React from 'react';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const CartDrawer = () => {
-  const { 
-    cart, 
-    cartOpen, 
-    setCartOpen, 
-    removeFromCart, 
-    updateCartQuantity, 
-    cartTotal, 
-    setCheckoutOpen 
+  const {
+    cart,
+    cartOpen,
+    setCartOpen,
+    removeFromCart,
+    updateCartQuantity,
+    cartTotal,
+    products,
+    setCheckoutOpen
   } = useApp();
 
   if (!cartOpen) return null;
 
+  const liveProduct = item => products.find(
+    p => String(p.id) === String(item.productId)
+  ) || item.product;
+
+  const linePrice = item => {
+    const product = liveProduct(item);
+
+    if (item.packSize != null) {
+      try {
+        return calculatePack(
+          String(item.productId),
+          Number(item.packSize),
+          Number(item.packCount),
+          Number(product.price)
+        ).totalPaise / 100;
+      } catch {
+        return Number(product.price) * Number(item.quantity);
+      }
+    }
+
+    return Number(product.price) * Number(item.quantity);
+  };
+
+
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={() => setCartOpen(false)}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
         <div className="w-full sm:w-screen sm:max-w-md bg-[#FBF9F3] shadow-2xl border-l border-[#042B1B]/10 flex flex-col h-full">
-          
+
           {/* Header */}
           <div className="p-4 sm:p-6 bg-[#042B1B] text-white flex items-center justify-between border-b border-[#DFB33F]/30 shrink-0">
             <div className="flex items-center space-x-3">
@@ -66,7 +92,7 @@ export const CartDrawer = () => {
               </div>
             ) : (
               cart.map((item) => (
-                <div 
+                <div
                   key={item.id}
                   className="bg-white p-3 sm:p-4 rounded-2xl border border-[#042B1B]/10 shadow-sm flex space-x-3 sm:space-x-4 relative group"
                 >
@@ -81,6 +107,17 @@ export const CartDrawer = () => {
                       <div className="flex justify-between items-start">
                         <h4 className="font-bold text-xs sm:text-sm text-[#042B1B] pr-2 truncate">
                           {item.product.name}
+                          {item.packSize != null && (
+                            <span className="block text-[10px] text-stone-500">
+                              {packLabel(
+                                String(item.productId),
+                                Number(item.packSize)
+                              )} × {item.packCount} packs
+                              <span className="block">
+                                Total: {item.quantity} {liveProduct(item).unit}
+                              </span>
+                            </span>
+                          )}
                         </h4>
                         <button
                           onClick={() => removeFromCart(item.id)}
@@ -93,8 +130,8 @@ export const CartDrawer = () => {
 
                       <div className="flex items-center space-x-2 mt-1">
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                          item.buyType === 'subscription' 
-                            ? 'bg-amber-100 text-amber-900 border border-amber-300' 
+                          item.buyType === 'subscription'
+                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
                             : 'bg-emerald-50 text-emerald-800'
                         }`}>
                           {item.buyType === 'subscription' ? `Subscription (${item.frequency})` : 'One-Time Delivery'}
@@ -104,9 +141,9 @@ export const CartDrawer = () => {
 
                     <div className="flex items-center justify-between mt-3 pt-2 border-t border-stone-100">
                       <span className="font-bold text-xs sm:text-sm text-[#042B1B]">
-                        ₹{item.product.price * item.quantity}
+                        ₹{linePrice(item).toFixed(2)}
                         <span className="text-[10px] font-normal text-stone-500 hidden sm:inline">
-                          {' '}(₹{item.product.price}/{item.product.unit.split(' ')[1] || 'unit'})
+                          {' '}(₹{liveProduct(item).price}/{liveProduct(item).unit})
                         </span>
                       </span>
 
@@ -116,16 +153,18 @@ export const CartDrawer = () => {
                           onClick={() => updateCartQuantity(item.id, -1)}
                           className="p-1 sm:p-1.5 hover:bg-stone-200 text-stone-700"
                           aria-label="Decrease quantity"
+                          disabled={Number(item.packCount ?? item.quantity) <= 1}
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
                         <span className="px-2.5 sm:px-3 text-xs font-bold text-[#042B1B]">
-                          {item.quantity}
+                          {item.packCount ?? item.quantity}
                         </span>
                         <button
                           onClick={() => updateCartQuantity(item.id, 1)}
                           className="p-1 sm:p-1.5 hover:bg-stone-200 text-stone-700"
                           aria-label="Increase quantity"
+                          disabled={item.packSize != null && Number(item.packCount) >= 100}
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -157,7 +196,7 @@ export const CartDrawer = () => {
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between text-stone-600">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-stone-900">₹{cartTotal}</span>
+                  <span className="font-semibold text-stone-900">₹{Number(cartTotal).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-stone-600">
                   <span>5 AM Morning Door Delivery</span>
@@ -169,7 +208,7 @@ export const CartDrawer = () => {
                 </div>
                 <div className="flex justify-between text-base font-bold text-[#042B1B] pt-2 border-t border-stone-100">
                   <span>Total Amount</span>
-                  <span className="text-lg text-[#042B1B]">₹{cartTotal}</span>
+                  <span className="text-lg text-[#042B1B]">₹{Number(cartTotal).toFixed(2)}</span>
                 </div>
               </div>
 

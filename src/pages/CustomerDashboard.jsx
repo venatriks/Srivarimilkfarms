@@ -1,4 +1,3 @@
-import { CustomerProfile, CustomerOrders } from '../components/CustomerAccountTabs';
 import WhatsAppVerification from '../components/WhatsAppVerification';
 import { HistoricalInvoices } from '../components/HistoricalInvoices';
 import React, { useMemo, useState } from 'react';
@@ -49,7 +48,7 @@ const getNextRecurringDate = (startDate, frequency) => {
 
   const start = new Date(`${startDate}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) ||
-      start.toISOString().slice(0, 10) !== startDate) {
+    start.toISOString().slice(0, 10) !== startDate) {
     return null;
   }
 
@@ -78,7 +77,6 @@ const getNextRecurringDate = (startDate, frequency) => {
 
 export const CustomerDashboard = () => {
   const navigate = useNavigate();
-  const [accountTab, setAccountTab] = useState("subscriptions");
 
   const {
     user,
@@ -145,7 +143,9 @@ export const CustomerDashboard = () => {
     if (!user?.id) return [];
 
     return subscriptions.filter(
-      (subscription) => String(subscription.userId || '') === String(user.id)
+      subscription =>
+        String(subscription.userId || '') === String(user.id) &&
+        !subscription.customerArchivedAt
     );
   }, [subscriptions, user?.id]);
 
@@ -318,7 +318,7 @@ export const CustomerDashboard = () => {
     if (!user?.id || savingSubscriptionId) return;
 
     if (String(subscription.billingType || subscription.billing_type || '')
-        .toLowerCase() !== 'postpaid') {
+      .toLowerCase() !== 'postpaid') {
       showToast(
         'Prepaid subscription quantities cannot be changed during the current cycle.',
         'error'
@@ -331,7 +331,11 @@ export const CustomerDashboard = () => {
       return;
     }
 
-    const quantity = Math.max(1, Number(newQuantity) || 1);
+    const quantity = Number(newQuantity);
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1000 || Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-7) {
+      showToast('Invalid subscription quantity.', 'error');
+      return;
+    }
 
     if (quantity === Number(subscription.quantity)) return;
 
@@ -386,12 +390,6 @@ export const CustomerDashboard = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <nav aria-label="Customer dashboard" className="flex flex-wrap gap-2 mb-6">
-        {[["subscriptions","Subscriptions"],["orders","My Orders"],["profile","My Profile"]].map(([id,label])=><button key={id} type="button" aria-pressed={accountTab===id} onClick={()=>setAccountTab(id)} className={`px-4 py-3 rounded-xl border ${accountTab===id?'bg-[#0F3E2E] text-white':'bg-white'}`}>{label}</button>)}
-      </nav>
-      {accountTab==='profile' && <CustomerProfile key={user.id}/>}
-      {accountTab==='orders' && <CustomerOrders key={user.id}/>}
-      <div hidden={accountTab!=='subscriptions'}>
       <WhatsAppVerification />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN */}
@@ -418,10 +416,8 @@ export const CustomerDashboard = () => {
                 'Daily Milk Subscription';
 
               const unit = getUnitLabel(product);
-              const quantity = Math.max(
-                1,
-                Number(subscription.quantity || 1)
-              );
+              const quantity = Number(subscription.quantity);
+              const quantityStep = subscription.productId === 'p4' ? 0.25 : 0.5;
               const isActive = subscription.status === 'Active';
               const isPaused = subscription.status === 'Paused';
               const isCancelled = subscription.status === 'Cancelled';
@@ -442,9 +438,9 @@ export const CustomerDashboard = () => {
               const isRecurring = Boolean(recurringDays);
               const nextRecurringDate = isRecurring
                 ? getNextRecurringDate(
-                    subscription.startDate,
-                    subscription.frequency
-                  )
+                  subscription.startDate,
+                  subscription.frequency
+                )
                 : null;
 
               return (
@@ -563,12 +559,12 @@ export const CustomerDashboard = () => {
                             : 'Next scheduled date unavailable'}
                       </p>
                       <p className="text-stone-700">
-                        Admin Approval: {subscription.approvalStatus || 'Pending'}
+                        {subscription.billingType === 'prepaid' ? 'Activation: verified payment required' : `Admin Approval: ${subscription.approvalStatus || 'Pending'}`}
                       </p>
                       <p className="text-amber-800">
                         Each delivery requires separate prepaid payment before
                         11:59 PM IST on the previous calendar day.
-                        Delivery is subject to verified payment and approval.
+                        Delivery is subject to verified payment.
                       </p>
                       <p className="text-stone-600">
                         Use Pay Now to initiate payment for the next
@@ -637,10 +633,10 @@ export const CustomerDashboard = () => {
                         const formatDeadline = (value) =>
                           value
                             ? new Date(value).toLocaleString('en-IN', {
-                                timeZone: 'Asia/Kolkata',
-                                dateStyle: 'medium',
-                                timeStyle: 'short'
-                              }) + ' IST'
+                              timeZone: 'Asia/Kolkata',
+                              dateStyle: 'medium',
+                              timeStyle: 'short'
+                            }) + ' IST'
                             : 'Unavailable';
 
                         const paymentLabel = (attempt) => {
@@ -781,12 +777,12 @@ export const CustomerDashboard = () => {
                           disabled={
                             !canChangeQuantity ||
                             savingSubscriptionId !== null ||
-                            quantity <= 1
+                            quantity <= quantityStep
                           }
                           onClick={() =>
                             handleQuantityChange(
                               subscription,
-                              quantity - 1
+                              Number((quantity - quantityStep).toFixed(3))
                             )
                           }
                           className="p-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 disabled:opacity-40"
@@ -797,7 +793,7 @@ export const CustomerDashboard = () => {
 
                         <span className="text-lg font-bold text-[#0F3E2E]">
                           {quantity} {unit}
-                          {quantity !== 1 ? 's' : ''}
+                          {unit === 'Liter' && quantity !== 1 ? 's' : ''}
                         </span>
 
                         <button
@@ -809,7 +805,7 @@ export const CustomerDashboard = () => {
                           onClick={() =>
                             handleQuantityChange(
                               subscription,
-                              quantity + 1
+                              Number((quantity + quantityStep).toFixed(3))
                             )
                           }
                           className="p-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 disabled:opacity-40"
@@ -1031,7 +1027,6 @@ export const CustomerDashboard = () => {
             </form>
           </div>
         </div>
-      </div>
       </div>
     </div>
   );

@@ -40,7 +40,7 @@ const CHECKOUT_API_URL = `${API_BASE_URL}/checkout`;
 
 
 
-const checkOneTimePaymentStatus = async (attempt) => {
+const checkOneTimePaymentStatus = async (attempt, action = 'status') => {
   if (!attempt?.orderId || !attempt?.key) {
     return null;
   }
@@ -52,14 +52,18 @@ const checkOneTimePaymentStatus = async (attempt) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         order_id: attempt.orderId,
-        checkout_key: attempt.key
+        checkout_key: attempt.key,
+        action
       }),
       cache: 'no-store'
     }
   );
 
   if (!response.ok) {
-    throw new Error('Payment status could not be verified.');
+    const result = await response.json().catch(() => null);
+    throw new Error(
+      result?.error || 'Payment status could not be verified.'
+    );
   }
 
   return response.json();
@@ -201,7 +205,8 @@ export const CheckoutModal = () => {
 
   const [subscriptionPlanDays, setSubscriptionPlanDays] = useState(7);
 
-  const [recurringIntervals, setRecurringIntervals] = useState({});
+
+  const [deliveryFrequencies, setDeliveryFrequencies] = useState({});
 
   const [instructions, setInstructions] = useState(
 
@@ -219,6 +224,7 @@ export const CheckoutModal = () => {
   const attemptRef = useRef(null);
 
   const completedSubscriptionsRef = useRef(new Map());
+
 
 
 
@@ -334,7 +340,7 @@ export const CheckoutModal = () => {
 
 
 
-  const isRecurringItem = (item) =>
+  const requiresApproval = (item) =>
 
     ['p2', 'p3', 'p5'].includes(
 
@@ -356,11 +362,11 @@ export const CheckoutModal = () => {
 
   const hasLegacySubscription = subscriptionCartItems.some(
 
-    (item) => !isRecurringItem(item)
+    (item) => true
 
   );
 
-  const hasRecurringSubscription = subscriptionCartItems.some(isRecurringItem);
+  const hasRecurringSubscription = subscriptionCartItems.some(requiresApproval);
 
 
 
@@ -441,6 +447,8 @@ export const CheckoutModal = () => {
 
 
 
+
+
     const oneTimeItems = cart.filter(
 
       (item) => item.buyType !== 'subscription'
@@ -505,6 +513,17 @@ export const CheckoutModal = () => {
 
 
 
+    if (subscriptionItems.some((item) => true &&
+      !['daily', 'alternate'].includes(deliveryFrequencies[item.id]))) {
+      showToast('Please choose a delivery frequency for each subscription.', 'error');
+      return;
+    }
+
+    if (subscriptionItems.some(requiresApproval) && subscriptionBillingType !== 'prepaid') {
+      setSubmitError('Choose prepaid billing for approval-required products.');
+      return;
+    }
+
     const formattedPaymentMethod = paymentMethod === 'upi'
 
       ? 'Razorpay'
@@ -531,11 +550,11 @@ export const CheckoutModal = () => {
 
       for (const [index, item] of subscriptionItems.entries()) {
 
-        const recurring = isRecurringItem(item);
+        const recurring = requiresApproval(item);
 
-        const interval = recurringIntervals[index] || '';
 
-        const subscriptionKey = `${index}:${JSON.stringify(item)}:${subscriptionStartDate}:${deliverySlot}:${recurring ? 'prepaid' : subscriptionBillingType}:${recurring ? interval : subscriptionPlanDays}`;
+
+        const subscriptionKey = `${index}:${JSON.stringify(item)}:${subscriptionStartDate}:${deliverySlot}:${recurring ? 'prepaid' : subscriptionBillingType}:${`${subscriptionPlanDays}:${deliveryFrequencies[item.id]}`}`;
 
         if (completedSubscriptionsRef.current.has(subscriptionKey)) {
 
@@ -553,13 +572,13 @@ export const CheckoutModal = () => {
 
             ...item,
 
-            frequency: recurring ? interval : item.frequency,
+            frequency: deliveryFrequencies[item.id],
 
             startDate: subscriptionStartDate,
 
             billingType: recurring ? 'prepaid' : subscriptionBillingType,
 
-            planDays: recurring ? null : subscriptionPlanDays,
+            planDays: subscriptionPlanDays,
 
             whatsappConsent:
               subscriptionWhatsappConsent === true &&
@@ -605,21 +624,24 @@ export const CheckoutModal = () => {
 
       if (oneTimeItems.length > 0) {
 
-        const rpcItems = oneTimeItems.map((item) => ({
+        const rpcItems = oneTimeItems.map(item => {
+          const productId = String(
+            item.productId || item.product_id || item.id
+          );
 
-          product_id: String(
+          if (item.packSize != null) {
+            return {
+              product_id: productId,
+              pack_size: Number(item.packSize),
+              pack_count: Number(item.packCount)
+            };
+          }
 
-            item.productId ||
-
-            item.product_id ||
-
-            item.id
-
-          ),
-
-          quantity: Number(item.quantity || 1)
-
-        }));
+          return {
+            product_id: productId,
+            quantity: Number(item.quantity || 1)
+          };
+        });
 
 
 
@@ -629,9 +651,20 @@ export const CheckoutModal = () => {
 
             !item.product_id ||
 
+            (
+      item.pack_size != null
+        ? (
+            !Number.isSafeInteger(item.pack_size) ||
+            item.pack_size <= 0 ||
+            !Number.isSafeInteger(item.pack_count) ||
+            item.pack_count < 1 ||
+            item.pack_count > 100
+          )
+        : (
             !Number.isInteger(item.quantity) ||
-
             item.quantity <= 0
+          )
+    )
 
         );
 
@@ -671,7 +704,35 @@ export const CheckoutModal = () => {
 
         const fingerprint = await checkoutFingerprint(orderPayload, user?.id);
 
-        const pendingAttempt = attemptRef.current || readPendingCheckout();
+        let pendingAttempt = attemptRef.current || readPendingCheckout();
+
+        if (pendingAttempt?.orderId) {
+          const confirmed = window.confirm(
+            'Your previous online order is still pending. ' +
+            'Cancel the unpaid order and continue with this checkout?'
+          );
+
+          if (!confirmed) {
+            throw new Error(
+              'Checkout stopped. Your previous order has been retained.'
+            );
+          }
+
+          const cancellation = await checkOneTimePaymentStatus(
+            pendingAttempt,
+            'cancel'
+          );
+
+          if (cancellation?.cancelled !== true) {
+            throw new Error(
+              'Previous payment could not be safely cancelled.'
+            );
+          }
+
+          clearPendingCheckout();
+          attemptRef.current = null;
+          pendingAttempt = null;
+        }
 
         // Keep the original idempotency key for recovery.
         // Do not create a fresh order after the payment window expires.
@@ -1002,7 +1063,7 @@ export const CheckoutModal = () => {
 
         showToast(
 
-          `${createdSubscriptions.length} subscription request${createdSubscriptions.length > 1 ? 's' : ''} submitted. ${createdOrder.order_number || createdOrder.id || 'One-time order'} confirmed. Subscription deliveries require completion of the applicable payment and admin approval steps.`,
+          `${createdSubscriptions.length} subscription request${createdSubscriptions.length > 1 ? 's' : ''} submitted. ${createdOrder.order_number || createdOrder.id || 'One-time order'} confirmed. Subscription deliveries require completion of the verified payment for prepaid or admin approval for postpaid.`,
 
           'success'
 
@@ -1014,7 +1075,7 @@ export const CheckoutModal = () => {
 
           subscriptionBillingType === 'prepaid'
 
-            ? 'Subscription request created. Online payment and admin approval are required before deliveries begin.'
+            ? 'Subscription request created. Verified online payment is required before deliveries begin.'
 
             : 'Subscription request submitted. Admin approval is required before deliveries begin.',
 
@@ -1067,6 +1128,7 @@ export const CheckoutModal = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto">
 
       <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full max-h-[94vh] sm:max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#D4AF37]/40 relative my-auto">
+
 
 
 
@@ -1544,6 +1606,24 @@ export const CheckoutModal = () => {
 
 
 
+                  {subscriptionCartItems.map((item) => (
+                    <fieldset key={item.id} className="space-y-2">
+                      <legend className="text-xs font-semibold text-stone-700">
+                        {item.product?.name || 'Subscription'} — Delivery Frequency *
+                      </legend>
+                      <div className="flex gap-4">
+                        {[['daily', 'Daily'], ['alternate', 'Alternate Day']].map(([value, label]) => (
+                          <label key={value} className="flex items-center gap-2 text-sm">
+                            <input type="radio" name={`frequency-${item.id}`} value={value}
+                              checked={deliveryFrequencies[item.id] === value}
+                              onChange={() => setDeliveryFrequencies((previous) => ({ ...previous, [item.id]: value }))} />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ))}
+
                   {/* Billing Type */}
 
                   <div className="space-y-2">
@@ -1562,7 +1642,7 @@ export const CheckoutModal = () => {
 
                         { value: 'prepaid', label: 'Prepaid' },
 
-                        { value: 'postpaid', label: 'Postpaid' }
+                        ...(!hasRecurringSubscription ? [{ value: 'postpaid', label: 'Postpaid' }] : [])
 
                       ].map((option) => (
 
@@ -1626,7 +1706,7 @@ export const CheckoutModal = () => {
 
                     <div className="grid grid-cols-4 gap-2">
 
-                      {[7, 10, 15, 30].map((days) => (
+                      {[7, 15, 30, 60, 180, 365].map((days) => (
 
                         <label
 
@@ -1669,16 +1749,13 @@ export const CheckoutModal = () => {
                       ))}
 
                     </div>
-
                   </div>
-
-
 
                   <p className="text-[11px] text-stone-600">
 
                     {subscriptionBillingType === 'prepaid'
 
-                      ? 'Prepaid subscriptions require successful online payment and admin approval before deliveries begin.'
+                      ? 'Prepaid subscriptions require successful verified online payment before deliveries begin.'
 
                       : 'Postpaid subscriptions are billed for successfully delivered quantities only.'}
 
@@ -1692,81 +1769,7 @@ export const CheckoutModal = () => {
 
 
 
-              {hasRecurringSubscription && (
-
-                <div className="space-y-3 sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-
-                  <h4 className="text-sm font-bold text-[#0F3E2E]">
-
-                    Recurring Product Delivery Schedule
-
-                  </h4>
-
-                  <p className="text-xs text-stone-600">
-
-                    Prepaid only. Each scheduled delivery is billed separately.
-
-                    Unpaid deliveries are skipped without shifting the schedule.
-
-                  </p>
-
-                  {subscriptionCartItems.map((item, index) =>
-
-                    isRecurringItem(item) && (
-
-                      <label key={index} className="block space-y-2">
-
-                        <span className="text-xs font-semibold text-stone-700">
-
-                          {item.product?.name || 'Recurring product'} — Delivery Interval *
-
-                        </span>
-
-                        <select
-
-                          required
-
-                          value={recurringIntervals[index] || ''}
-
-                          onChange={(event) =>
-
-                            setRecurringIntervals((current) => ({
-
-                              ...current,
-
-                              [index]: event.target.value
-
-                            }))
-
-                          }
-
-                          className="w-full px-4 py-2.5 bg-white rounded-xl border border-stone-300 text-xs text-[#0F3E2E]"
-
-                        >
-
-                          <option value="">Select interval</option>
-
-                          <option value="every_7_days">Every 7 days</option>
-
-                          <option value="every_15_days">Every 15 days</option>
-
-                          <option value="every_30_days">Every 30 days</option>
-
-                        </select>
-
-                      </label>
-
-                    )
-
-                  )}
-
-                </div>
-
-              )}
-
-
-
-              {/* Complete Address */}
+                            {/* Complete Address */}
 
               <div className="space-y-1 sm:col-span-2">
 
@@ -1842,253 +1845,253 @@ export const CheckoutModal = () => {
 
 
 
-          {/* Section 2: Payment Method */}
+            {/* Section 2: Payment Method */}
 
-          <div className="space-y-2 pt-3 border-t border-stone-200">
-
-
-
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0F3E2E] flex items-center space-x-2">
-
-              <Wallet className="w-4 h-4 text-[#D4AF37]" />
-
-              <span>2. Select Payment Mode</span>
-
-            </h4>
+            <div className="space-y-2 pt-3 border-t border-stone-200">
 
 
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#0F3E2E] flex items-center space-x-2">
+
+                <Wallet className="w-4 h-4 text-[#D4AF37]" />
+
+                <span>2. Select Payment Mode</span>
+
+              </h4>
 
 
 
-              {/* Wallet */}
-
-              <label
-
-                className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between ${!user
-
-                  ? 'opacity-50 cursor-not-allowed bg-stone-100 border-stone-200'
-
-                  : paymentMethod === 'wallet'
-
-                    ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm cursor-pointer'
-
-                    : 'bg-white border-stone-200 hover:border-stone-300 cursor-pointer'
-
-                  }`}
-
-              >
-
-                <div className="flex items-center justify-between">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
 
 
-                  <span className="text-xs font-bold text-[#0F3E2E]">
+                {/* Wallet */}
 
-                    Srivari Wallet
+                <label
 
-                  </span>
+                  className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between ${!user
 
+                    ? 'opacity-50 cursor-not-allowed bg-stone-100 border-stone-200'
 
+                    : paymentMethod === 'wallet'
 
-                  <input
+                      ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm cursor-pointer'
 
-                    type="radio"
+                      : 'bg-white border-stone-200 hover:border-stone-300 cursor-pointer'
 
-                    name="pay"
+                    }`}
 
-                    disabled
+                >
 
-                    checked={false}
-
-                    className="accent-[#0F3E2E]"
-
-                  />
-
-                </div>
-
-                <span className="text-[11px] text-emerald-800 font-semibold mt-2">
-
-                  Wallet payment coming soon
-
-                </span>
+                  <div className="flex items-center justify-between">
 
 
 
-                <span className="text-[11px] text-emerald-800 font-semibold mt-2">
+                    <span className="text-xs font-bold text-[#0F3E2E]">
 
-                  {user
+                      Srivari Wallet
 
-                    ? `Balance: ₹${user.walletBalance || 0}`
-
-                    : 'Requires Customer Login'}
-
-                </span>
-
-              </label>
+                    </span>
 
 
 
-              {/* UPI */}
+                    <input
 
-              <label
+                      type="radio"
 
-                className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${paymentMethod === 'upi'
+                      name="pay"
 
-                  ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm'
+                      disabled
 
-                  : 'bg-white border-stone-200 hover:border-stone-300'
+                      checked={false}
 
-                  }`}
+                      className="accent-[#0F3E2E]"
 
-              >
+                    />
 
-                <div className="flex items-center justify-between">
+                  </div>
 
+                  <span className="text-[11px] text-emerald-800 font-semibold mt-2">
 
-
-                  <span className="text-xs font-bold text-[#0F3E2E]">
-
-                    UPI / QR Pay
+                    Wallet payment coming soon
 
                   </span>
 
 
 
-                  <input
+                  <span className="text-[11px] text-emerald-800 font-semibold mt-2">
 
-                    type="radio"
+                    {user
 
-                    name="pay"
+                      ? `Balance: ₹${user.walletBalance || 0}`
 
-                    disabled={submitting}
-
-                    checked={paymentMethod === 'upi'}
-
-                    onChange={() => setPaymentMethod('upi')}
-
-                    className="accent-[#0F3E2E]"
-
-                  />
-
-                </div>
-
-
-
-                <span className="text-[11px] text-stone-500 mt-2">
-
-                  GPay / PhonePe / Paytm
-
-                </span>
-
-              </label>
-
-
-
-              {/* Cash on Delivery */}
-
-              <label
-
-                className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${paymentMethod === 'cod'
-
-                  ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm'
-
-                  : 'bg-white border-stone-200 hover:border-stone-300'
-
-                  }`}
-
-              >
-
-                <div className="flex items-center justify-between">
-
-
-
-                  <span className="text-xs font-bold text-[#0F3E2E]">
-
-                    Pay on Delivery
+                      : 'Requires Customer Login'}
 
                   </span>
 
-
-
-                  <input
-
-                    type="radio"
-
-                    name="pay"
-
-                    disabled={submitting}
-
-                    checked={paymentMethod === 'cod'}
-
-                    onChange={() => setPaymentMethod('cod')}
-
-                    className="accent-[#0F3E2E]"
-
-                  />
-
-                </div>
+                </label>
 
 
 
-                <span className="text-[11px] text-stone-500 mt-2">
+                {/* UPI */}
 
-                  Cash or QR Code on Door Step
+                <label
+
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${paymentMethod === 'upi'
+
+                    ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm'
+
+                    : 'bg-white border-stone-200 hover:border-stone-300'
+
+                    }`}
+
+                >
+
+                  <div className="flex items-center justify-between">
+
+
+
+                    <span className="text-xs font-bold text-[#0F3E2E]">
+
+                      UPI / QR Pay
+
+                    </span>
+
+
+
+                    <input
+
+                      type="radio"
+
+                      name="pay"
+
+                      disabled={submitting}
+
+                      checked={paymentMethod === 'upi'}
+
+                      onChange={() => setPaymentMethod('upi')}
+
+                      className="accent-[#0F3E2E]"
+
+                    />
+
+                  </div>
+
+
+
+                  <span className="text-[11px] text-stone-500 mt-2">
+
+                    GPay / PhonePe / Paytm
+
+                  </span>
+
+                </label>
+
+
+
+                {/* Cash on Delivery */}
+
+                <label
+
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${paymentMethod === 'cod'
+
+                    ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm'
+
+                    : 'bg-white border-stone-200 hover:border-stone-300'
+
+                    }`}
+
+                >
+
+                  <div className="flex items-center justify-between">
+
+
+
+                    <span className="text-xs font-bold text-[#0F3E2E]">
+
+                      Pay on Delivery
+
+                    </span>
+
+
+
+                    <input
+
+                      type="radio"
+
+                      name="pay"
+
+                      disabled={submitting}
+
+                      checked={paymentMethod === 'cod'}
+
+                      onChange={() => setPaymentMethod('cod')}
+
+                      className="accent-[#0F3E2E]"
+
+                    />
+
+                  </div>
+
+
+
+                  <span className="text-[11px] text-stone-500 mt-2">
+
+                    Cash or QR Code on Door Step
+
+                  </span>
+
+                </label>
+
+
+
+              </div>
+
+            </div>
+
+
+
+            {/* Section 3: Summary */}
+
+            <div className="bg-amber-50 p-4 rounded-2xl border border-[#D4AF37]/30 space-y-2 text-xs">
+
+
+
+              <div className="flex justify-between font-bold text-[#0F3E2E]">
+
+                <span>Items Total ({cart.length} items)</span>
+
+                <span>₹{cartTotal}</span>
+
+              </div>
+
+
+
+              <div className="flex justify-between text-emerald-800">
+
+                <span>Chilled Doorstep Morning Delivery</span>
+
+                <span className="font-bold">FREE</span>
+
+              </div>
+
+
+
+              <div className="flex justify-between text-stone-700 pt-2 border-t border-amber-200 text-sm font-bold">
+
+                <span>Total Payable Amount</span>
+
+                <span className="text-[#0F3E2E] text-base">
+
+                  ₹{cartTotal}
 
                 </span>
 
-              </label>
+              </div>
 
 
 
             </div>
-
-          </div>
-
-
-
-          {/* Section 3: Summary */}
-
-          <div className="bg-amber-50 p-4 rounded-2xl border border-[#D4AF37]/30 space-y-2 text-xs">
-
-
-
-            <div className="flex justify-between font-bold text-[#0F3E2E]">
-
-              <span>Items Total ({cart.length} items)</span>
-
-              <span>₹{cartTotal}</span>
-
-            </div>
-
-
-
-            <div className="flex justify-between text-emerald-800">
-
-              <span>Chilled Doorstep Morning Delivery</span>
-
-              <span className="font-bold">FREE</span>
-
-            </div>
-
-
-
-            <div className="flex justify-between text-stone-700 pt-2 border-t border-amber-200 text-sm font-bold">
-
-              <span>Total Payable Amount</span>
-
-              <span className="text-[#0F3E2E] text-base">
-
-                ₹{cartTotal}
-
-              </span>
-
-            </div>
-
-
-
-          </div>
 
 
 

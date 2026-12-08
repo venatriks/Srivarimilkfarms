@@ -1,3 +1,4 @@
+import { ProductSubscriptionRequests } from '../components/ProductSubscriptionRequests';
 import WhatsAppBudget from '../components/WhatsAppBudget';
 import AdminWhatsApp from '../components/AdminWhatsApp';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -14,6 +15,111 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
+import { API_BASE_URL } from '../lib/apiConfig';
+import AdminOneTimeRefundPreview from '../components/AdminOneTimeRefundPreview';
+
+const formatRefundMoney = (paise) =>
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR'
+  }).format(paise / 100);
+
+function useOneTimeOrderAdjustments(orders, enabled) {
+  const idsKey = JSON.stringify(
+    [...new Set((orders || []).map(o => o.id).filter(Boolean))].sort()
+  );
+  const [result, setResult] = useState({
+    key: '', status: 'loading', byOrder: {}
+  });
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const ids = JSON.parse(idsKey);
+    setResult({ key: idsKey, status: 'loading', byOrder: {} });
+
+    (async () => {
+      try {
+        const byOrder = {};
+        for (let i = 0; i < ids.length; i += 200) {
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          const token = sessionData?.session?.access_token;
+          if (sessionError || !token) throw new Error('Admin session unavailable');
+          const response = await fetch(
+            (import.meta.env.VITE_REFUND_API_BASE_URL || API_BASE_URL).replace(/\/$/, '') +
+              '/admin/one-time-orders/refunds',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ action: 'adjustments', order_ids: ids.slice(i, i + 200) })
+            }
+          );
+          if (!response.ok) throw new Error(`Adjustments request failed (${response.status})`);
+          const payload = await response.json();
+          if (!Array.isArray(payload.adjustments)) throw new Error('Invalid adjustments response');
+          for (const row of payload.adjustments) {
+            (byOrder[row.order_id] ||= []).push(row);
+          }
+        }
+        if (!cancelled) setResult({ key: idsKey, status: 'ready', byOrder });
+      } catch (error) {
+        console.error('Unable to load order adjustments:', error);
+        if (!cancelled) setResult({ key: idsKey, status: 'error', byOrder: {} });
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [idsKey, enabled, revision]);
+
+  return {
+    ...result,
+    status: enabled && result.key === idsKey ? result.status : 'loading',
+    refresh: () => setRevision(v => v + 1)
+  };
+}
+
+function OneTimeItemAdjustment({ rows, productId }) {
+  const matches = rows.filter(r => r.product_id === productId);
+  if (!matches.length) return null;
+  return (
+    <div className="text-[11px] text-stone-600">
+      {matches.map((r, i) => (
+        <div key={i}>
+          Removed from fulfillment: {r.removed_quantity}
+          {' · '}
+          {r.refund_status === 'processed'
+            ? 'Refunded ' + formatRefundMoney(Number(r.refund_amount_paise))
+            : 'Refund: ' + (r.refund_status || 'status unavailable')}
+          {r.refund_status === 'failed' && (
+            <p role="alert" className="mt-1 font-semibold text-red-700">
+              Refund failed. Manual attention required. Check Razorpay before
+              taking further action; do not submit another refund blindly.
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OneTimeRefundAmounts({ order, rows }) {
+  if (!rows.length) return <>₹{order.totalAmount}</>;
+  const processed = rows
+    .filter(r => r.refund_status === 'processed')
+    .reduce((sum, r) => sum + Number(r.refund_amount_paise), 0);
+  const original = Math.round(Number(order.totalAmount) * 100);
+  return (
+    <div className="space-y-1">
+      <div>Original: ₹{order.totalAmount}</div>
+      <div>Refunded: {formatRefundMoney(processed)}</div>
+      {order.paymentStatus === 'Paid' && Number.isSafeInteger(original) &&
+        Number.isSafeInteger(processed) && processed >= 0 && processed <= original && (
+          <div>Net collected: {formatRefundMoney(original - processed)}</div>
+        )}
+    </div>
+  );
+}
+
 
 const resolveOrderProductName = (item, products = []) => {
   const savedName = [
@@ -54,6 +160,10 @@ export const AdminDashboard = () => {
     exportDatabaseBackup, importDatabaseBackup, resetDatabaseToDefaults,
     dbLogs, showToast, supabaseActive
   } = useApp();
+
+  const refundAdjustments = useOneTimeOrderAdjustments(
+    oneTimeOrders, user?.role === 'admin'
+  );
 
   const [activeTab, setActiveTab] = useState('distribution'); // 'distribution' | 'users' | 'products' | 'queries' | 'employees' | 'onetime-orders' | 'database' | 'add'
   const [approvingSubscriptionId, setApprovingSubscriptionId] = useState(null);
@@ -432,7 +542,7 @@ export const AdminDashboard = () => {
 
 
   const handleApproveSubscription = async (subscription) => {
-    if (!subscription?.id || approvingSubscriptionId) return;
+    if (!subscription?.id || approvingSubscriptionId || subscription.billingType !== 'postpaid') return;
 
     const confirmed = window.confirm(
       `Approve subscription for ${subscription.customerName || 'this customer'}?`
@@ -443,14 +553,8 @@ export const AdminDashboard = () => {
     setApprovingSubscriptionId(subscription.id);
 
     try {
-      const isRecurringProduct = ['p2', 'p3', 'p5'].includes(
-        String(subscription.productId)
-      );
-
       const { error } = await supabase.rpc(
-        isRecurringProduct
-          ? 'approve_recurring_product_subscription'
-          : 'approve_customer_subscription',
+        'approve_customer_subscription',
         { p_subscription_id: subscription.id }
       );
 
@@ -645,7 +749,16 @@ export const AdminDashboard = () => {
 
     if (
       String(draft.quantity).trim() === '' ||
-      !Number.isSafeInteger(quantity) ||
+      (
+        !Number.isFinite(quantity) ||
+        !Number.isSafeInteger(
+          Math.round(quantity * 1000)
+        ) ||
+        Math.abs(
+          quantity * 1000 -
+          Math.round(quantity * 1000)
+        ) > 0.000001
+      ) ||
       quantity < 0
     ) {
       showToast('Enter a valid non-negative whole number.', 'error');
@@ -700,6 +813,46 @@ export const AdminDashboard = () => {
     calcium: '125 mg',
     calories: '68 kcal'
   });
+
+
+  const [allTimeCollection, setAllTimeCollection] = useState({
+    status: 'loading', paise: null
+  });
+
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    let cancelled = false;
+
+    async function loadAllTimeCollection() {
+      setAllTimeCollection({ status: 'loading', paise: null });
+      try {
+        const { data, error } = await supabase.rpc('admin_total_net_collected');
+        if (error) throw error;
+        const raw = data?.net_collected_paise;
+        const value = typeof raw === 'string' ? raw.trim() : String(raw);
+        if (data?.currency !== 'INR' ||
+            !/^-?[0-9]+(?:[.]0+)?$/.test(value)) {
+          console.error('Unexpected collection RPC response:', data);
+          throw new Error('Invalid collection total');
+        }
+        const paise = Number(value);
+        if (!Number.isSafeInteger(paise)) {
+          throw new Error('Collection total out of range');
+        }
+        if (!cancelled) setAllTimeCollection({ status: 'ready', paise });
+      } catch (error) {
+        console.error('Unable to load total collections:', error);
+        if (!cancelled) setAllTimeCollection({ status: 'error', paise: null });
+      }
+    }
+
+    loadAllTimeCollection();
+    window.addEventListener('focus', loadAllTimeCollection);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', loadAllTimeCollection);
+    };
+  }, [user?.role]);
 
   // Authentication & Admin Authorization Check
   if (authLoading) {
@@ -844,7 +997,16 @@ export const AdminDashboard = () => {
 
     if (
       String(newProd.initialStock).trim() === '' ||
-      !Number.isSafeInteger(initialStock) ||
+      (
+        !Number.isFinite(initialStock) ||
+        !Number.isSafeInteger(
+          Math.round(initialStock * 1000)
+        ) ||
+        Math.abs(
+          initialStock * 1000 -
+          Math.round(initialStock * 1000)
+        ) > 0.000001
+      ) ||
       initialStock < 0 ||
       initialStock > 2147483647
     ) {
@@ -1079,15 +1241,17 @@ export const AdminDashboard = () => {
     (sum, item) => sum + (Number(item.bottleReturnCount) || 0), 0
   );
 
-  const totalPaidOrders = (oneTimeOrders || [])
-    .filter(order => order.paymentStatus === 'Paid')
-    .reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+
+  const netCollectedDisplay = allTimeCollection.status === 'ready'
+    ? formatRefundMoney(allTimeCollection.paise)
+    : allTimeCollection.status === 'error' ? 'Unavailable' : 'Loading…';
 
   const realTimeEmptyBottles = distributionList.reduce((acc, item) => acc + (Number(item.bottleReturnCount) || 0), 0);
 
   return (
     <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6 sm:space-y-8">
 
+      <ProductSubscriptionRequests user={user} admin />
       {/* Admin Header */}
       <div className="bg-[#042B1B] text-white p-5 sm:p-8 rounded-3xl border border-[#DFB33F]/40 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
         <div className="space-y-2">
@@ -1154,14 +1318,14 @@ export const AdminDashboard = () => {
 
         <div className="bg-white p-6 rounded-3xl border border-[#042B1B]/10 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs text-stone-500 font-medium">Total Paid Orders</span>
+            <span className="text-xs text-stone-500 font-medium">Total Net Collected</span>
             <div className="text-3xl font-bold font-serif-display text-[#042B1B] mt-1">
-              ₹{totalPaidOrders.toLocaleString()}
+              {netCollectedDisplay}
             </div>
-            <span className="text-[10px] text-emerald-700 font-semibold">Recorded Paid Orders • All Time</span>
+            <span className="text-[10px] text-emerald-700 font-semibold">All Orders & Subscriptions • All Time</span>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#042B1B]/10 text-[#042B1B] flex items-center justify-center">
-            <DollarSign className="w-6 h-6 text-[#DFB33F]" />
+            <span className="text-2xl font-bold text-[#DFB33F]">₹</span>
           </div>
         </div>
 
@@ -1325,11 +1489,11 @@ export const AdminDashboard = () => {
       </button>
 
       {activeTab === 'whatsapp' && (
-          <>
-            <WhatsAppBudget />
-            <AdminWhatsApp />
-          </>
-        )}
+        <>
+          <WhatsAppBudget />
+          <AdminWhatsApp />
+        </>
+      )}
 
       {/* TAB 1: Daily Milk Distribution Manifest */}
       {activeTab === 'distribution' && (
@@ -1758,7 +1922,9 @@ export const AdminDashboard = () => {
                               {subscription.approvalStatus || 'Pending'}
                             </span>
 
-                            {subscription.approvalStatus === 'Pending' &&
+                            {subscription.billingType === 'postpaid' &&
+                              subscription.planMonths == null &&
+                              subscription.approvalStatus === 'Pending' &&
                               subscription.status === 'Paused' && (
                                 <button
                                   type="button"
@@ -1910,16 +2076,6 @@ export const AdminDashboard = () => {
                           <strong className="text-[#042B1B] block">{u.name}</strong>
                           <span className="text-[10px] text-stone-500 block">{u.email}</span>
                           <span className="text-[10px] text-stone-400">{u.phone}</span>
-                          {u.role==='customer' && <button type="button" className="block underline text-emerald-800" onClick={async()=>{
-                            const entered=window.prompt('New Indian mobile number for '+u.name,u.phone||'');
-                            if(entered===null)return;
-                            const digits=entered.replace(/[\s()-]/g,'').replace(/^\+91/,'');
-                            if(!/^[6-9]\d{9}$/.test(digits)){showToast('Enter a valid 10-digit Indian mobile number.','error');return;}
-                            const phone='+91'+digits;
-                            if(!window.confirm('Update mobile number and reset WhatsApp verification?'))return;
-                            try {const ok=await updateDbUser(u.id,{phone});if(ok)showToast('Mobile number updated.','success');}catch(e){showToast(e.message||'Update failed','error');}
-                          }}>Change mobile</button>}
-
                         </td>
                         <td className="py-3 px-3">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800'
@@ -2024,21 +2180,6 @@ export const AdminDashboard = () => {
                   </div>
                 </div>
 
-                <form key={`${prod.id}:${prod.description}`} className="space-y-2" onSubmit={async (e) => {
-                  e.preventDefault();
-                  const form = e.currentTarget;
-                  const button = form.querySelector('button[type="submit"]');
-                  const description = String(new FormData(form).get('description') || '').trim();
-                  button.disabled = true;
-                  try { await updateProductStockOrPrice(prod.id, { description }); }
-                  finally { button.disabled = false; }
-                }}>
-                  <p className="text-xs text-stone-500">Product ID: {prod.id}</p>
-                  <label htmlFor={`description-${prod.id}`} className="text-xs font-medium text-stone-600">Product description</label>
-                  <textarea id={`description-${prod.id}`} name="description" defaultValue={prod.description || ''} rows={3} className="w-full rounded-lg border border-stone-300 p-2 text-sm" />
-                  <button type="submit" className="rounded-lg bg-[#042B1B] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Save description</button>
-                </form>
-
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3 border-t border-stone-200 text-xs">
                   <div>
                     <label className="text-stone-500 block font-medium">Price (₹)</label>
@@ -2055,7 +2196,13 @@ export const AdminDashboard = () => {
                       Physical Stock
                     </label>
                     <p className="font-bold text-[#042B1B] py-1.5">
-                      {prod.stockCount} units
+                      {prod.stockCount} {
+  ['p2', 'p3', 'p5'].includes(String(prod.id))
+    ? 'KG'
+    : ['p1', 'p4', 'p6'].includes(String(prod.id))
+      ? 'L'
+      : (prod.unit || 'units')
+}
                     </p>
                     <button
                       type="button"
@@ -3191,10 +3338,10 @@ export const AdminDashboard = () => {
               <label className="font-medium text-stone-600">
                 Initial Physical Stock Quantity
               </label>
-              <input
+              <input step="0.001"
                 type="number"
                 min="0"
-                step="1"
+
                 required
                 value={newProd.initialStock}
                 onChange={(e) =>
@@ -3781,12 +3928,45 @@ export const AdminDashboard = () => {
               <span className="text-stone-500 font-medium">Total One-Time Orders</span>
               <p className="font-serif-display text-2xl font-bold text-[#042B1B]">{oneTimeOrders ? oneTimeOrders.length : 0}</p>
             </div>
-            <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-stone-200 space-y-1">
-              <span className="text-stone-500 font-medium">Total Paid Orders</span>
-              <p className="font-serif-display text-2xl font-bold text-emerald-800">
-                ₹{totalPaidOrders.toLocaleString()}
-              </p>
-            </div>
+            {(() => {
+              const paidOrders = (oneTimeOrders || []).filter(
+                order => ['Paid', 'Refunded'].includes(order.paymentStatus)
+              );
+              const gross = paidOrders.reduce(
+                (sum, order) => sum + Math.round(Number(order.totalAmount) * 100), 0
+              );
+              const refunded = paidOrders.reduce(
+                (sum, order) => sum +
+                  (refundAdjustments.byOrder[order.id] || [])
+                    .filter(row => row.refund_status === 'processed')
+                    .reduce((n, row) => n + Number(row.refund_amount_paise), 0),
+                0
+              );
+              const ready = refundAdjustments.status === 'ready';
+              const validGross = Number.isSafeInteger(gross) && gross >= 0;
+              const validRefund = Number.isSafeInteger(refunded) &&
+                refunded >= 0 && refunded <= gross;
+              const unavailable = refundAdjustments.status === 'error'
+                ? 'Unavailable' : 'Loading…';
+
+              return [
+                ['Gross paid', validGross ? formatRefundMoney(gross) : 'Unavailable'],
+                ['Refunded', ready
+                  ? (validRefund ? formatRefundMoney(refunded) : 'Unavailable')
+                  : unavailable],
+                ['Net collected', ready
+                  ? (validGross && validRefund
+                    ? formatRefundMoney(gross - refunded) : 'Unavailable')
+                  : unavailable]
+              ].map(([label, value]) => (
+                <div key={label} className="bg-[#FDFBF7] p-4 rounded-2xl border border-stone-200 space-y-1">
+                  <span className="text-stone-500 font-medium">{label}</span>
+                  <p className="font-serif-display text-2xl font-bold text-emerald-800">
+                    {value}
+                  </p>
+                </div>
+              ));
+            })()}
             <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-stone-200 space-y-1">
               <span className="text-stone-500 font-medium">Pending Delivery</span>
               <p className="font-serif-display text-2xl font-bold text-amber-700">
@@ -3817,6 +3997,19 @@ export const AdminDashboard = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 font-medium">
+                {refundAdjustments.status !== 'ready' && (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-2 text-sm text-stone-600">
+                      {refundAdjustments.status === 'error'
+                        ? 'Refund details unavailable. Original amounts are shown.'
+                        : 'Loading refund details…'}
+                      {refundAdjustments.status === 'error' && (
+                        <button type="button" onClick={refundAdjustments.refresh}
+                          className="ml-2 underline">Retry</button>
+                      )}
+                    </td>
+                  </tr>
+                )}
                 {filteredOneTimeOrders.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center text-stone-500">
@@ -3844,16 +4037,62 @@ export const AdminDashboard = () => {
                       <td className="py-4 px-4 max-w-xs">
                         <div className="space-y-1">
                           {(ord.items || []).map((item, idx) => (
-                            <span key={idx} className="inline-block bg-stone-100 text-stone-800 px-2 py-0.5 rounded text-[11px] font-medium mr-1 mb-1 border border-stone-200">
-                              {resolveOrderProductName(item, products)} x{item.quantity} (₹{item.price * item.quantity})
-                            </span>
+                            <div key={idx} className="mb-1">
+                              <span className="inline-block bg-stone-100 text-stone-800 px-2 py-0.5 rounded text-[11px] font-medium border border-stone-200">
+                                {resolveOrderProductName(item, products)} x{item.quantity} (₹{item.price * item.quantity})
+                              </span>
+                              {refundAdjustments.status === 'ready' && (
+                                <OneTimeItemAdjustment
+                                  rows={refundAdjustments.byOrder[ord.id] || []}
+                                  productId={item.product_id}
+                                />
+                              )}
+                              {refundAdjustments.status === 'ready' &&
+                                user?.role === 'admin' &&
+                                (refundAdjustments.byOrder[ord.id] || [])
+                                  .filter(r => r.product_id === item.product_id &&
+                                    r.refund_id &&
+                                    (['review_required', 'submitting', 'uncertain',
+                                      'pending'].includes(r.refund_status) ||
+                                     (r.refund_status === 'processed' &&
+                                      ord.status === 'Cancelled' &&
+                                      ord.paymentStatus === 'Paid')))
+                                  .map(r => (
+                                    <AdminOneTimeRefundPreview
+                                      key={r.refund_id}
+                                      orderId={ord.id}
+                                      productId={item.product_id}
+                                      refundId={r.refund_id}
+                                      settlementOnly={r.refund_status === 'processed'}
+                                      onChanged={refundAdjustments.refresh}
+                                    />
+                                  ))}
+                              {refundAdjustments.status === 'ready' &&
+                                !(refundAdjustments.byOrder[ord.id] || []).some(
+                                  r => r.product_id === item.product_id
+                                ) &&
+                                user?.role === 'admin' &&
+                                ord.status !== 'Delivered' &&
+                                ord.paymentMethod === 'Razorpay' &&
+                                ord.paymentStatus === 'Paid' &&
+                                item.product_id && (
+                                  <AdminOneTimeRefundPreview
+                                    orderId={ord.id}
+                                    productId={item.product_id}
+                                    onChanged={refundAdjustments.refresh}
+                                  />
+                                )}
+                            </div>
                           ))}
                         </div>
                       </td>
 
                       {/* Total Amount */}
                       <td className="py-4 px-4 font-bold text-[#042B1B] text-sm">
-                        ₹{ord.totalAmount}
+                        {refundAdjustments.status === 'ready'
+                          ? <OneTimeRefundAmounts order={ord}
+                              rows={refundAdjustments.byOrder[ord.id] || []} />
+                          : <>Original: ₹{ord.totalAmount}</>}
                       </td>
 
                       {/* Delivery Details */}
@@ -3897,6 +4136,13 @@ export const AdminDashboard = () => {
 
                             if (user?.role !== 'admin' ||
                                 ['Delivered', 'Cancelled'].includes(ord.status)) return;
+
+                            if (nextStatus === 'Cancelled' &&
+                                ord.paymentMethod === 'Razorpay' &&
+                                ord.paymentStatus === 'Paid') {
+                              showToast('Remove the prepaid items using the refund workflow to cancel this order.', 'error');
+                              return;
+                            }
 
                             if (nextStatus === 'Cancelled' &&
                                 !window.confirm(
