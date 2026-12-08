@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
-export function ProductSubscriptionRequests({user,productId,admin=false,onSubscribe}) {
+export function ProductSubscriptionRequests({user,productId,admin=false,onSubscribe,canSubscribe=false}) {
   const [rows,setRows]=useState([]);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -20,6 +21,7 @@ export function ProductSubscriptionRequests({user,productId,admin=false,onSubscr
       await load();
     }catch(e){setError(e.message);}finally{setBusy(false);}
   }
-  if(!user?.id)return null;
-  return <section className="p-3 space-y-2 text-sm"><strong>{admin?'Product subscription requests':'Subscription approval'}</strong>{error&&<p role="alert">{error}</p>}{admin?rows.map(r=><div key={r.customer_id+r.product_id} className="border p-2 rounded"><p>{r.customer_id} · {({p2:'Ghee',p3:'Paneer',p5:'Butter'})[r.product_id]} · {r.status}</p><button disabled={busy} onClick={()=>act(r,'approved')}>Approve</button> <button disabled={busy} onClick={()=>act(r,'rejected')}>Reject</button></div>):rows.length?<><p>Status: {rows[0].status}</p>{rows[0].status==='approved'&&<button onClick={onSubscribe}>Subscribe</button>}</>:<button disabled={busy} onClick={()=>act()}>Request subscription approval</button>}</section>;
+  const buttonClass = 'px-3 py-2 rounded-xl bg-[#D4AF37] text-[#0F3E2E] text-xs font-bold disabled:opacity-50';
+  if(!user?.id) return admin ? null : <Link className={buttonClass} to="/login">Request Subscription</Link>;
+  return <section className="p-3 space-y-2 text-sm"><strong>{admin?'Product subscription requests':'Subscription approval'}</strong>{error&&<p role="alert">{error}</p>}{admin?rows.map(r=><div key={r.customer_id+r.product_id} className="border p-2 rounded"><p>{r.customer_id} · {({p2:'Ghee',p3:'Paneer',p5:'Butter'})[r.product_id]} · {r.status}</p><button disabled={busy} onClick={()=>act(r,'approved')}>Approve</button> <button disabled={busy} onClick={()=>act(r,'rejected')}>Reject</button></div>):rows.length?<><p>{rows[0].status === 'pending' ? 'Approval Pending' : rows[0].status === 'rejected' ? 'Request rejected — contact support' : 'Approved'}</p>{rows[0].status==='approved'&&<button type="button" className={buttonClass} disabled={!canSubscribe || busy} onClick={onSubscribe}>Subscribe Now</button>}</>:<button type="button" className={buttonClass} disabled={busy} onClick={()=>act()}>Request Subscription</button>}</section>;
 }

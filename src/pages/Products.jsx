@@ -241,7 +241,7 @@ export const Products = () => {
 
                 <div className="flex items-center space-x-2">
                   {['p2','p3','p5'].includes(String(product.id)) ? (
-                    <ProductSubscriptionRequests user={user} productId={product.id} onSubscribe={() => addSelectedPack(product, 'subscription')} />
+                    <ProductSubscriptionRequests user={user} productId={product.id} canSubscribe={legacyQuantity(product, packSelections[product.id]) !== null && product.inStock !== false && Number(product.stockCount || 0) > 0 && product.subscriptionAvailable} onSubscribe={() => addSelectedPack(product, 'subscription')} />
                   ) : product.subscriptionAvailable && (
                     <button
                       disabled={legacyQuantity(product, packSelections[product.id]) === null || product.inStock === false || Number(product.stockCount || 0) <= 0 || !product.subscriptionAvailable}

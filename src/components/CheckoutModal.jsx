@@ -1,3 +1,4 @@
+import { calculatePack } from '../lib/productPacks.mjs';
 import { OrderConfirmation } from './InvoicePanel';
 import { API_BASE_URL } from '../lib/apiConfig';
 
@@ -153,7 +154,7 @@ export const CheckoutModal = () => {
 
     cart,
 
-    cartTotal,
+    products,
 
     user,
 
@@ -324,22 +325,6 @@ export const CheckoutModal = () => {
 
 
 
-  if (!checkoutOpen) return null;
-
-  if (invoiceConfirmation) {
-    return (
-      <OrderConfirmation
-        confirmation={invoiceConfirmation}
-        onClose={() => {
-          setInvoiceConfirmation(null);
-          setCheckoutOpen(false);
-        }}
-      />
-    );
-  }
-
-
-
   const requiresApproval = (item) =>
 
     ['p2', 'p3', 'p5'].includes(
@@ -367,6 +352,45 @@ export const CheckoutModal = () => {
   );
 
   const hasRecurringSubscription = subscriptionCartItems.some(requiresApproval);
+
+
+
+  const prepaidRequired = hasSubscriptionItem && (hasRecurringSubscription || subscriptionBillingType === 'prepaid');
+  useEffect(() => {
+    if (hasRecurringSubscription) setSubscriptionBillingType('prepaid');
+    if (prepaidRequired) setPaymentMethod('upi');
+  }, [hasRecurringSubscription, prepaidRequired]);
+
+  const priceFor = item => products.find(p => String(p.id) === String(item.productId))?.price ?? item.product?.price;
+  const oneTimePaise = cart.filter(item => item.buyType !== 'subscription').reduce((sum, item) => {
+    if (item.packSize != null) {
+      try { return sum + calculatePack(String(item.productId), Number(item.packSize), Number(item.packCount), Number(priceFor(item))).totalPaise; } catch { /* preserve existing cart fallback */ }
+    }
+    return sum + Math.round(Number(priceFor(item) || 0) * Number(item.quantity || 0) * 100);
+  }, 0);
+  const subscriptionQuotes = subscriptionCartItems.map(item => {
+    const frequency = deliveryFrequencies[item.id];
+    const deliveries = frequency === 'daily' ? subscriptionPlanDays : frequency === 'alternate' ? Math.ceil(subscriptionPlanDays / 2) : null;
+    const perDelivery = Math.round(Number(priceFor(item) || 0) * Number(item.quantity || 0) * 100);
+    return {item, deliveries, perDelivery, total: deliveries === null ? null : perDelivery * deliveries};
+  });
+  const quoteReady = subscriptionQuotes.every(q => q.total !== null);
+  const subscriptionPaise = subscriptionQuotes.reduce((sum, q) => sum + (q.total ?? 0), 0);
+  const money = paise => (paise / 100).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  if (!checkoutOpen) return null;
+
+  if (invoiceConfirmation) {
+    return (
+      <OrderConfirmation
+        confirmation={invoiceConfirmation}
+        onClose={() => {
+          setInvoiceConfirmation(null);
+          setCheckoutOpen(false);
+        }}
+      />
+    );
+  }
 
 
 
@@ -521,6 +545,11 @@ export const CheckoutModal = () => {
 
     if (subscriptionItems.some(requiresApproval) && subscriptionBillingType !== 'prepaid') {
       setSubmitError('Choose prepaid billing for approval-required products.');
+      return;
+    }
+
+    if (prepaidRequired && paymentMethod !== 'upi') {
+      setSubmitError('Prepaid subscriptions require online payment.');
       return;
     }
 
@@ -2021,7 +2050,7 @@ export const CheckoutModal = () => {
 
                       name="pay"
 
-                      disabled={submitting}
+                      disabled={submitting || prepaidRequired}
 
                       checked={paymentMethod === 'cod'}
 
@@ -2037,7 +2066,7 @@ export const CheckoutModal = () => {
 
                   <span className="text-[11px] text-stone-500 mt-2">
 
-                    Cash or QR Code on Door Step
+                    {prepaidRequired ? 'Unavailable for prepaid subscriptions' : 'Cash or QR Code on Door Step'}
 
                   </span>
 
@@ -2059,14 +2088,20 @@ export const CheckoutModal = () => {
 
               <div className="flex justify-between font-bold text-[#0F3E2E]">
 
-                <span>Items Total ({cart.length} items)</span>
-
-                <span>₹{cartTotal}</span>
+                <span>One-time items total</span>
+                <span>₹{money(oneTimePaise)}</span>
 
               </div>
 
 
 
+              {subscriptionQuotes.map(q => <div key={q.item.id} className="space-y-1 border-t border-amber-200 pt-2">
+                <div className="font-semibold">{q.item.product?.name || 'Subscription'}</div>
+                <div className="flex justify-between"><span>Per delivery</span><span>₹{money(q.perDelivery)}</span></div>
+                <div className="flex justify-between"><span>Scheduled deliveries</span><span>{q.deliveries ?? 'Select frequency'}</span></div>
+                <div className="flex justify-between"><span>{prepaidRequired ? 'Prepaid plan amount' : 'Estimated postpaid plan amount'}</span><span>{q.total === null ? '—' : `₹${money(q.total)}`}</span></div>
+              </div>)}
+              {hasSubscriptionItem && <p className="text-stone-600">{prepaidRequired ? 'Subscription payment is completed separately through the customer dashboard. Final amount is verified by the server.' : 'Postpaid billing depends on actual deliveries and applicable adjustments.'}</p>}
               <div className="flex justify-between text-emerald-800">
 
                 <span>Chilled Doorstep Morning Delivery</span>
@@ -2079,11 +2114,11 @@ export const CheckoutModal = () => {
 
               <div className="flex justify-between text-stone-700 pt-2 border-t border-amber-200 text-sm font-bold">
 
-                <span>Total Payable Amount</span>
+                <span>{hasSubscriptionItem ? 'One-time amount payable now' : 'Total Payable Amount'}</span>
 
                 <span className="text-[#0F3E2E] text-base">
 
-                  ₹{cartTotal}
+                  ₹{money(oneTimePaise)}
 
                 </span>
 
@@ -2091,6 +2126,7 @@ export const CheckoutModal = () => {
 
 
 
+              {hasSubscriptionItem && <div className="flex justify-between font-bold text-[#0F3E2E]"><span>{prepaidRequired ? 'Total prepaid subscription amount' : 'Estimated postpaid subscription total'}</span><span>{quoteReady ? `₹${money(subscriptionPaise)}` : 'Select frequency'}</span></div>}
             </div>
 
 
