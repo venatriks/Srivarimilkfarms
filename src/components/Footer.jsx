@@ -107,7 +107,7 @@ export const Footer = () => {
               <li><Link to="/dashboard" className="hover:text-[#DFB33F] transition-colors">Daily Milk Subscription</Link></li>
               <li><Link to="/dashboard" className="hover:text-[#DFB33F] transition-colors">Pause/Resume Delivery</Link></li>
               <li><Link to="/products" className="hover:text-[#DFB33F] transition-colors">Vedic Bilona Ghee Order</Link></li>
-              <li><Link to="/login" className="hover:text-[#DFB33F] transition-colors">Customer & Admin Login</Link></li>
+              <li><Link to="/login" className="hover:text-[#DFB33F] transition-colors">Customer Login</Link></li>
             </ul>
           </div>
 

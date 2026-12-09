@@ -2415,13 +2415,15 @@ export const AppProvider = ({ children }) => {
           'customer';
 
         if (
-          role === 'admin' &&
-          userRole !== 'admin'
+          (role === 'admin' && profile.role !== 'admin') ||
+          (role === 'customer' && userRole !== 'customer')
         ) {
           await supabase.auth.signOut();
 
           showToast(
-            'Access denied: this account does not have Admin privileges.',
+            role === 'admin'
+              ? 'Access denied: this account does not have Admin privileges.'
+              : 'Access denied: customer account required.',
             'error'
           );
 

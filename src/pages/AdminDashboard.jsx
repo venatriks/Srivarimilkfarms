@@ -878,8 +878,8 @@ export const AdminDashboard = () => {
           <h2 className="font-serif-display text-3xl font-bold text-[#042B1B]">Administrator Login Required</h2>
           <p className="text-stone-600 max-w-md mx-auto text-sm font-medium">You must be authenticated as an authorized administrator to access the Srivari Database Control Portal.</p>
         </div>
-        <button onClick={() => navigate('/login')} className="px-6 py-3.5 bg-[#042B1B] text-white font-bold text-xs uppercase tracking-wider rounded-2xl hover:bg-[#0B422B] transition-all shadow-md border border-[#DFB33F]/30 inline-flex items-center space-x-2">
-          <LogIn className="w-4 h-4 text-[#DFB33F]" /><span>Log In with Admin Credentials</span>
+        <button onClick={() => navigate('/')} className="px-6 py-3.5 bg-[#042B1B] text-white font-bold text-xs uppercase tracking-wider rounded-2xl hover:bg-[#0B422B] transition-all shadow-md border border-[#DFB33F]/30 inline-flex items-center space-x-2">
+          <LogIn className="w-4 h-4 text-[#DFB33F]" /><span>Return to Home</span>
         </button>
       </div>
     );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingBag, User, LogOut, ShieldAlert, Menu, X, Sparkles, ChevronDown } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -9,6 +9,21 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+
+  const logoTaps = useRef([]);
+  const handleLogoTap = (event) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const now = performance.now();
+    logoTaps.current = logoTaps.current.filter(time => now - time <= 2000);
+    logoTaps.current.push(now);
+    if (logoTaps.current.length === 3) {
+      event.preventDefault();
+      logoTaps.current = [];
+      setMobileMenuOpen(false);
+      setUserDropdownOpen(false);
+      navigate('/login', { state: { heroAdminLogin: true } });
+    }
+  };
 
   const isActive = (path) => location.pathname === path;
 
@@ -38,7 +53,9 @@ export const Navbar = () => {
               <img
                 src={`${import.meta.env.BASE_URL}images/logo_Main.webp`}
                 alt="Srivari Milk Farms Logo"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover select-none touch-manipulation"
+                draggable={false}
+                onClick={handleLogoTap}
               />
             </div>
             <div className="flex flex-col min-w-0">
@@ -223,7 +240,7 @@ export const Navbar = () => {
                   className="flex items-center justify-center space-x-2 w-full py-3 bg-[#042B1B] text-white rounded-xl font-bold text-xs uppercase tracking-wider shadow-md"
                 >
                   <User className="w-4 h-4 text-[#DFB33F]" />
-                  <span>Customer & Admin Login</span>
+                  <span>Customer Login</span>
                 </Link>
               ) : (
                 <div className="space-y-2">

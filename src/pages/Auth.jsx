@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   User,
-  ShieldAlert,
   ArrowRight,
   Lock,
   Mail,
@@ -20,6 +19,12 @@ import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
 
 export const Auth = () => {
+  const location = useLocation();
+  const role = location.state?.heroAdminLogin === true ? 'admin' : 'customer';
+  return <AuthForm key={role} role={role} />;
+};
+
+const AuthForm = ({ role }) => {
   const { login, signUpCustomer, showToast } = useApp();
 
   const navigate = useNavigate();
@@ -35,7 +40,6 @@ export const Auth = () => {
     )
     : (redirectParam || '/dashboard');
 
-  const [role, setRole] = useState('customer');
   const [authMode, setAuthMode] = useState('signin');
 
   // ============================================================
@@ -74,22 +78,6 @@ export const Auth = () => {
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
-
-  // ============================================================
-  // ROLE SWITCH
-  // ============================================================
-
-  const handleCustomerRole = () => {
-    setRole('customer');
-    setPassword('');
-    setAuthMode('signin');
-  };
-
-  const handleAdminRole = () => {
-    setRole('admin');
-    setPassword('');
-    setAuthMode('signin');
-  };
 
   // ============================================================
   // SIGN IN
@@ -304,48 +292,12 @@ export const Auth = () => {
           </div>
 
           <h2 className="font-serif-display text-xl sm:text-2xl font-bold">
-            Srivari Milk Farms Portal
+            {role === 'admin' ? 'Administrator Login' : 'Customer Login'}
           </h2>
 
           <p className="text-xs text-emerald-200 mt-1">
             Access your 5 AM milk subscription & delivery management
           </p>
-
-        </div>
-
-        {/* ==================================================== */}
-        {/* ROLE SWITCH */}
-        {/* ==================================================== */}
-
-        <div className="p-3 sm:p-4 bg-[#FDFBF7] border-b border-stone-200">
-
-          <div className="grid grid-cols-2 gap-2 p-1 bg-stone-200/60 rounded-2xl">
-
-            <button
-              type="button"
-              onClick={handleCustomerRole}
-              className={`py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-2 ${role === 'customer'
-                ? 'bg-white text-[#0F3E2E] shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
-                }`}
-            >
-              <User className="w-4 h-4 text-[#D4AF37]" />
-              <span>Customer Portal</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleAdminRole}
-              className={`py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-2 ${role === 'admin'
-                ? 'bg-[#0F3E2E] text-white shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
-                }`}
-            >
-              <ShieldAlert className="w-4 h-4 text-[#D4AF37]" />
-              <span>Admin Management</span>
-            </button>
-
-          </div>
 
         </div>
 
