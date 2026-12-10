@@ -1,4 +1,4 @@
-import { ProductSubscriptionRequests } from '../components/ProductSubscriptionRequests';
+import { useApprovalQueues, ApprovalQueue } from '../components/AdminApprovalQueues';
 import WhatsAppBudget from '../components/WhatsAppBudget';
 import AdminWhatsApp from '../components/AdminWhatsApp';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -166,6 +166,7 @@ export const AdminDashboard = () => {
   );
 
   const [activeTab, setActiveTab] = useState('distribution'); // 'distribution' | 'users' | 'products' | 'queries' | 'employees' | 'onetime-orders' | 'database' | 'add'
+  const approvalQueues = useApprovalQueues(user, authLoading);
   const [approvingSubscriptionId, setApprovingSubscriptionId] = useState(null);
   const [confirmingDeliveryId, setConfirmingDeliveryId] = useState(null);
   const [confirmedDeliveryOverrides, setConfirmedDeliveryOverrides] = useState({});
@@ -1251,7 +1252,7 @@ export const AdminDashboard = () => {
   return (
     <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6 sm:space-y-8">
 
-      <ProductSubscriptionRequests user={user} admin />
+
       {/* Admin Header */}
       <div className="bg-[#042B1B] text-white p-5 sm:p-8 rounded-3xl border border-[#DFB33F]/40 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
         <div className="space-y-2">
@@ -1369,6 +1370,13 @@ export const AdminDashboard = () => {
             <Milk className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
             <span className="truncate">Daily Subscriptions ({subscriptions.length})</span>
           </button>
+
+          {['product-requests', 'postpaid-approvals'].map((tab) => (
+            <button key={tab} type="button" onClick={() => setActiveTab(tab)}
+              className={`py-3 px-2 rounded-2xl text-xs font-bold border ${activeTab === tab ? 'bg-[#042B1B] text-white' : 'bg-white text-stone-700 border-stone-200'}`}>
+              {tab === 'product-requests' ? 'Product Requests' : 'Postpaid Approvals'} ({approvalQueues.count(tab)})
+            </button>
+          ))}
 
           <button
             onClick={() => setActiveTab('users')}
@@ -1493,6 +1501,10 @@ export const AdminDashboard = () => {
           <WhatsAppBudget />
           <AdminWhatsApp />
         </>
+      )}
+
+      {['product-requests', 'postpaid-approvals'].includes(activeTab) && (
+        <ApprovalQueue key={activeTab} tab={activeTab} queues={approvalQueues} users={dbUsers} products={products} showToast={showToast} />
       )}
 
       {/* TAB 1: Daily Milk Distribution Manifest */}
