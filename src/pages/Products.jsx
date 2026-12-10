@@ -173,7 +173,7 @@ export const Products = () => {
                     alt={product.name}
                     loading='lazy'
                     decoding='async'
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain object-center"
                   />
                   <span className="absolute top-4 left-4 bg-[#0F3E2E] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-[#D4AF37]/50 shadow-md">
                     {product.badge}
