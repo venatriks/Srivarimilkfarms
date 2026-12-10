@@ -183,7 +183,7 @@ export const Home = () => {
               className="bg-white rounded-3xl overflow-hidden border border-[#0F3E2E]/10 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group"
             >
               {/* Image & Badge */}
-              <div className="relative h-36 sm:h-40 overflow-hidden bg-stone-100">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FDFBF7]">
                 <img
                   src={product.image}
                   alt={product.name}
@@ -195,13 +195,6 @@ export const Home = () => {
                   {product.badge}
                 </span>
 
-                <button
-                  onClick={() => setSelectedLabProduct(product)}
-                  className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-md text-[#0F3E2E] hover:bg-[#0F3E2E] hover:text-white px-3 py-1.5 rounded-full text-xs font-bold flex items-center space-x-1.5 shadow-md border border-[#0F3E2E]/20 transition-all"
-                >
-                  <FlaskConical className="w-3.5 h-3.5 text-[#D4AF37]" />
-                  <span>Lab Stats</span>
-                </button>
               </div>
 
               {/* Product Info */}
@@ -216,6 +209,14 @@ export const Home = () => {
                       <span>{product.rating}</span>
                     </div>
                   </div>
+
+                  <button
+                  onClick={() => setSelectedLabProduct(product)}
+                  className="self-start bg-white text-[#0F3E2E] hover:bg-[#0F3E2E] hover:text-white px-3 py-1.5 rounded-full text-xs font-bold flex items-center space-x-1.5 shadow-md border border-[#0F3E2E]/20 transition-all"
+                >
+                  <FlaskConical className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <span>View Lab Parameters</span>
+                </button>
 
                   <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
                     {product.description}
