@@ -11,14 +11,21 @@ import { useApp } from '../context/AppContext';
 export const Products = () => {
   const { products, addToCart, setSelectedLabProduct, user } = useApp();
   const [packSelections, setPackSelections] = useState({});
+  const selectionFor = product => packSelections[product.id] ?? { size: 1000, count: 1 };
+  const outOfStock = product => product.inStock === false || !(Number(product.stockCount) > 0);
+  const canBuy = product => {
+    const quantity = legacyQuantity(product, selectionFor(product));
+    return !outOfStock(product) && quantity !== null && quantity <= Number(product.stockCount);
+  };
   const addSelectedPack = (product, type) => {
-    const quantity = legacyQuantity(product, packSelections[product.id]);
+    if (!canBuy(product) || (type === 'subscription' && !product.subscriptionAvailable)) return;
+    const quantity = legacyQuantity(product, selectionFor(product));
     if (quantity !== null) return addToCart(
       product,
       quantity,
       type,
       'daily',
-      packSelections[product.id] || null
+      selectionFor(product)
     );
   };
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -223,7 +230,7 @@ export const Products = () => {
                 </div>
               </div>
 
-              <PackQuantitySelector product={product} selection={packSelections[product.id]} onChange={value => setPackSelections(previous => ({...previous, [product.id]: value}))} />
+              <PackQuantitySelector product={product} selection={selectionFor(product)} onChange={value => setPackSelections(previous => ({...previous, [product.id]: value}))} />
                 {/* Price & Action Buttons */}
               <div className="p-3 border-t border-stone-100 flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -232,7 +239,7 @@ export const Products = () => {
                   <span className="text-xl font-bold text-[#0F3E2E]">₹{product.price}</span>
                   <span className="text-[11px] text-stone-500 font-medium"> / {product.unit}</span>
                     </div>
-                    {(product.inStock === false || Number(product.stockCount || 0) <= 0) && (
+                    {outOfStock(product) && (
                       <div className="shrink-0">
                         <span className="inline-block whitespace-nowrap rounded-full bg-red-100 border border-red-200 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-red-700">
                           Out of Stock
@@ -243,10 +250,12 @@ export const Products = () => {
 
                 <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-1.5 items-end min-w-0">
                   {['p2','p3','p5'].includes(String(product.id)) ? (
-                    <ProductSubscriptionRequests user={user} productId={product.id} canSubscribe={legacyQuantity(product, packSelections[product.id]) !== null && product.inStock !== false && Number(product.stockCount || 0) > 0 && product.subscriptionAvailable} onSubscribe={() => addSelectedPack(product, 'subscription')} />
+                      outOfStock(product) ? <button type="button" disabled className="w-full min-h-[36px] rounded-lg bg-[#D4AF37] text-[#0F3E2E] text-[11px] font-bold opacity-40 cursor-not-allowed">Request Subscription</button> : (
+                    <ProductSubscriptionRequests user={user} productId={product.id} canSubscribe={canBuy(product) && product.subscriptionAvailable} onSubscribe={() => addSelectedPack(product, 'subscription')} />
+                      )
                   ) : product.subscriptionAvailable && (
                     <button
-                      disabled={legacyQuantity(product, packSelections[product.id]) === null || product.inStock === false || Number(product.stockCount || 0) <= 0 || !product.subscriptionAvailable}
+                      disabled={!canBuy(product) || !product.subscriptionAvailable}
                       onClick={() => addSelectedPack(product, 'subscription')}
                       className="px-1.5 py-1.5 bg-[#D4AF37] text-[#0F3E2E] rounded-lg text-[11px] leading-tight font-bold hover:bg-amber-400 transition-colors shadow-sm flex items-center justify-center gap-1 w-full min-h-[36px] min-w-0 text-center disabled:opacity-40 disabled:cursor-not-allowed"
                       title={!user ? "Login required to subscribe" : "Subscribe for daily/alternate delivery"}
@@ -256,7 +265,7 @@ export const Products = () => {
                     </button>
                   )}
                   <button
-                    disabled={legacyQuantity(product, packSelections[product.id]) === null || product.inStock === false || Number(product.stockCount || 0) <= 0}
+                    disabled={!canBuy(product)}
                     onClick={() => addSelectedPack(product, 'one-time')}
                     className="px-1.5 py-1.5 bg-[#0F3E2E] text-white rounded-lg text-[11px] leading-tight font-bold hover:bg-[#18523f] transition-colors shadow-sm flex items-center justify-center gap-1 w-full min-h-[36px] min-w-0 text-center disabled:opacity-40 disabled:cursor-not-allowed"
                     title="One-time purchase - no login required"
