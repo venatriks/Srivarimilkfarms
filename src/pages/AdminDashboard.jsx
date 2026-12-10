@@ -1,3 +1,4 @@
+import AdminPromotions from '../components/AdminPromotions';
 import { useApprovalQueues, ApprovalQueue } from '../components/AdminApprovalQueues';
 import WhatsAppBudget from '../components/WhatsAppBudget';
 import AdminWhatsApp from '../components/AdminWhatsApp';
@@ -1494,6 +1495,9 @@ export const AdminDashboard = () => {
       >
         WhatsApp Messaging
       </button>
+
+      <button type="button" onClick={() => setActiveTab('promotions')} className="mb-4 ml-2 px-5 py-3 rounded-2xl font-bold text-sm border border-green-200">Offers &amp; Promotions</button>
+      {activeTab === 'promotions' && <AdminPromotions />}
 
       {activeTab === 'whatsapp' && (
         <>

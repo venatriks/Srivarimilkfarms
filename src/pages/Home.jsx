@@ -1,3 +1,4 @@
+import PromotionPopup from '../components/PromotionPopup';
 import { ProductSubscriptionRequests } from '../components/ProductSubscriptionRequests';
 import { PackQuantitySelector, legacyQuantity } from '../components/PackQuantitySelector';
 import React, { useState } from 'react';
@@ -40,6 +41,7 @@ export const Home = () => {
 
   return (
     <div className="space-y-12 sm:space-y-16 md:space-y-20 pb-12 sm:pb-20">
+      <PromotionPopup />
 
       {/* 1. HERO SECTION */}
       <section className="relative min-h-[80vh] sm:min-h-[85vh] flex items-center justify-center pt-8 pb-14 sm:pb-16 overflow-hidden">
