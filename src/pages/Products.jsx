@@ -156,11 +156,11 @@ export const Products = () => {
           {filteredProducts.map((product) => (
             <div
               key={product.id}
-              className="bg-white rounded-3xl overflow-hidden border border-[#0F3E2E]/10 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group"
+              className="bg-white rounded-3xl overflow-hidden border border-[#0F3E2E]/10 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group"
             >
-              <div>
+              <div className="flex-1">
                 {/* Image Container */}
-                <div className="relative h-56 sm:h-64 overflow-hidden bg-stone-100">
+                <div className="relative h-36 sm:h-40 overflow-hidden bg-stone-100">
                   <img
                     src={product.image}
                     alt={product.name}
@@ -183,13 +183,13 @@ export const Products = () => {
                 </div>
 
                 {/* Details */}
-                <div className="p-5 sm:p-6 space-y-3.5 sm:space-y-4">
+                <div className="p-3 sm:p-4 space-y-2">
                   <div className="flex justify-between items-start gap-2">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
                         {product.category}
                       </span>
-                      <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#0F3E2E] mt-0.5">
+                      <h3 className="font-serif-display text-base sm:text-lg font-bold text-[#0F3E2E] mt-0.5">
                         {product.name}
                       </h3>
                     </div>
@@ -205,7 +205,7 @@ export const Products = () => {
                   </p>
 
                   {/* Fat, SNF & A2 Purity Quick Stats */}
-                  <div className="flex flex-wrap sm:flex-nowrap justify-between gap-2 mt-4 py-2 px-3 bg-[#FDFBF7] rounded-xl border border-stone-200/80 text-[11px]">
+                  <div className="flex flex-wrap justify-between gap-1 mt-2 py-1.5 px-2 bg-[#FDFBF7] rounded-xl border border-stone-200/80 text-[11px]">
                     <div>
                       <span className="text-stone-500 font-medium">Fat: </span>
                       <span className="font-bold text-[#0F3E2E]">{product.labParameters?.fatPercentage}</span>
@@ -225,28 +225,30 @@ export const Products = () => {
 
               <PackQuantitySelector product={product} selection={packSelections[product.id]} onChange={value => setPackSelections(previous => ({...previous, [product.id]: value}))} />
                 {/* Price & Action Buttons */}
-              <div className="p-5 sm:p-6 pt-0 border-t border-stone-100 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 mt-4">
-                <div>
-                  <span className="text-xs text-stone-400 block">Price</span>
-                  <span className="text-xl sm:text-2xl font-bold text-[#0F3E2E]">₹{product.price}</span>
+              <div className="p-3 border-t border-stone-100 flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                  <span className="sr-only">Price</span>
+                  <span className="text-xl font-bold text-[#0F3E2E]">₹{product.price}</span>
                   <span className="text-[11px] text-stone-500 font-medium"> / {product.unit}</span>
+                    </div>
                     {(product.inStock === false || Number(product.stockCount || 0) <= 0) && (
-                      <div className="mt-2">
-                        <span className="inline-block rounded-full bg-red-100 border border-red-200 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-red-700">
+                      <div className="shrink-0">
+                        <span className="inline-block whitespace-nowrap rounded-full bg-red-100 border border-red-200 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-red-700">
                           Out of Stock
                         </span>
                       </div>
                     )}
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-1.5 items-end min-w-0">
                   {['p2','p3','p5'].includes(String(product.id)) ? (
                     <ProductSubscriptionRequests user={user} productId={product.id} canSubscribe={legacyQuantity(product, packSelections[product.id]) !== null && product.inStock !== false && Number(product.stockCount || 0) > 0 && product.subscriptionAvailable} onSubscribe={() => addSelectedPack(product, 'subscription')} />
                   ) : product.subscriptionAvailable && (
                     <button
                       disabled={legacyQuantity(product, packSelections[product.id]) === null || product.inStock === false || Number(product.stockCount || 0) <= 0 || !product.subscriptionAvailable}
                       onClick={() => addSelectedPack(product, 'subscription')}
-                      className="px-3 sm:px-3.5 py-2 sm:py-2.5 bg-[#D4AF37] text-[#0F3E2E] rounded-xl text-xs font-bold hover:bg-amber-400 transition-colors shadow-sm flex items-center space-x-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="px-1.5 py-1.5 bg-[#D4AF37] text-[#0F3E2E] rounded-lg text-[11px] leading-tight font-bold hover:bg-amber-400 transition-colors shadow-sm flex items-center justify-center gap-1 w-full min-h-[36px] min-w-0 text-center disabled:opacity-40 disabled:cursor-not-allowed"
                       title={!user ? "Login required to subscribe" : "Subscribe for daily/alternate delivery"}
                     >
                       {!user && <Lock className="w-3 h-3 text-[#0F3E2E]" />}
@@ -256,7 +258,7 @@ export const Products = () => {
                   <button
                     disabled={legacyQuantity(product, packSelections[product.id]) === null || product.inStock === false || Number(product.stockCount || 0) <= 0}
                     onClick={() => addSelectedPack(product, 'one-time')}
-                    className="px-3 sm:px-3.5 py-2 sm:py-2.5 bg-[#0F3E2E] text-white rounded-xl text-xs font-bold hover:bg-[#18523f] transition-colors shadow-sm flex items-center space-x-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-1.5 py-1.5 bg-[#0F3E2E] text-white rounded-lg text-[11px] leading-tight font-bold hover:bg-[#18523f] transition-colors shadow-sm flex items-center justify-center gap-1 w-full min-h-[36px] min-w-0 text-center disabled:opacity-40 disabled:cursor-not-allowed"
                     title="One-time purchase - no login required"
                   >
                     <Plus className="w-3.5 h-3.5" />

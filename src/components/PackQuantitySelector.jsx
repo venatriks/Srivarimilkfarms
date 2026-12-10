@@ -53,11 +53,11 @@ export function PackQuantitySelector({
   const result = selectedPack(product, selection);
 
   return (
-    <div className="px-4 py-3 space-y-3 text-sm">
+    <div className="px-3 py-1 space-y-2 text-xs">
       <label className="block font-medium">
         Pack Size
         <select
-          className="block w-full border rounded-lg p-2"
+          className="block w-full border rounded-lg px-2 py-1.5 min-h-[34px]"
           value={selection?.size || ''}
           onChange={e => onChange({
             size: Number(e.target.value),
@@ -73,14 +73,14 @@ export function PackQuantitySelector({
         </select>
       </label>
 
-      <label className="block font-medium">
+      <label className="flex items-center justify-between gap-2 font-medium">
         Number of Packs
         <input
           type="number"
           min="1"
           max="100"
           step="1"
-          className="block w-full border rounded-lg p-2"
+          className="w-20 min-w-0 border rounded-lg px-2 py-1 min-h-[32px]"
           value={selection?.count ?? 1}
           onChange={e => onChange({
             size: selection?.size || 0,
@@ -90,7 +90,7 @@ export function PackQuantitySelector({
       </label>
 
       {result && (
-        <div className="rounded-lg bg-emerald-50 p-3">
+        <div className="rounded-lg bg-emerald-50 p-2">
           <p>
             Pack Price: ₹
             {(result.packPricePaise / 100).toFixed(2)}
