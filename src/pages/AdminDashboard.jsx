@@ -167,6 +167,7 @@ export const AdminDashboard = () => {
 
   const [activeTab, setActiveTab] = useState('distribution'); // 'distribution' | 'users' | 'products' | 'queries' | 'employees' | 'onetime-orders' | 'database' | 'add'
   const approvalQueues = useApprovalQueues(user, authLoading);
+  const [approvalTab, setApprovalTab] = useState("product-requests");
   const [approvingSubscriptionId, setApprovingSubscriptionId] = useState(null);
   const [confirmingDeliveryId, setConfirmingDeliveryId] = useState(null);
   const [confirmedDeliveryOverrides, setConfirmedDeliveryOverrides] = useState({});
@@ -1371,12 +1372,10 @@ export const AdminDashboard = () => {
             <span className="truncate">Daily Subscriptions ({subscriptions.length})</span>
           </button>
 
-          {['product-requests', 'postpaid-approvals'].map((tab) => (
-            <button key={tab} type="button" onClick={() => setActiveTab(tab)}
-              className={`py-3 px-2 rounded-2xl text-xs font-bold border ${activeTab === tab ? 'bg-[#042B1B] text-white' : 'bg-white text-stone-700 border-stone-200'}`}>
-              {tab === 'product-requests' ? 'Product Requests' : 'Postpaid Approvals'} ({approvalQueues.count(tab)})
-            </button>
-          ))}
+          <button type="button" onClick={() => { setActiveTab('subscription-approvals'); approvalQueues.refresh(); }}
+            className={`py-3 px-2 rounded-2xl text-xs font-bold border ${activeTab === 'subscription-approvals' ? 'bg-[#042B1B] text-white' : 'bg-white text-stone-700 border-stone-200'}`}>
+            Subscription Approvals ({approvalQueues.total})
+          </button>
 
           <button
             onClick={() => setActiveTab('users')}
@@ -1503,8 +1502,14 @@ export const AdminDashboard = () => {
         </>
       )}
 
-      {['product-requests', 'postpaid-approvals'].includes(activeTab) && (
-        <ApprovalQueue key={activeTab} tab={activeTab} queues={approvalQueues} users={dbUsers} products={products} showToast={showToast} />
+      {activeTab === 'subscription-approvals' && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-[#042B1B]">Subscription Approvals</h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Approval category">
+            {['product-requests', 'postpaid-approvals'].map(tab => <button key={tab} type="button" aria-pressed={approvalTab === tab} onClick={() => { setApprovalTab(tab); approvalQueues.refresh(); }} className={`rounded-xl border px-4 py-2 text-sm font-bold ${approvalTab === tab ? 'bg-[#042B1B] text-white' : 'bg-white text-stone-700'}`}>{tab === 'product-requests' ? 'Product Requests' : 'Postpaid Requests'} ({approvalQueues.count(tab)})</button>)}
+          </div>
+          <ApprovalQueue key={approvalTab} tab={approvalTab} queues={approvalQueues} users={dbUsers} products={products} showToast={showToast} />
+        </section>
       )}
 
       {/* TAB 1: Daily Milk Distribution Manifest */}

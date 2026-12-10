@@ -328,13 +328,6 @@ export const CheckoutModal = () => {
 
 
 
-  const requiresApproval = (item) =>
-
-    ['p2', 'p3', 'p5'].includes(
-
-      String(item.productId || item.product_id || item.product?.id || item.id)
-
-    );
 
 
 
@@ -354,15 +347,14 @@ export const CheckoutModal = () => {
 
   );
 
-  const hasRecurringSubscription = subscriptionCartItems.some(requiresApproval);
 
 
 
-  const prepaidRequired = hasSubscriptionItem && (hasRecurringSubscription || subscriptionBillingType === 'prepaid');
+
+  const prepaidRequired = hasSubscriptionItem && subscriptionBillingType === 'prepaid';
   useEffect(() => {
-    if (hasRecurringSubscription) setSubscriptionBillingType('prepaid');
     if (prepaidRequired) setPaymentMethod('upi');
-  }, [hasRecurringSubscription, prepaidRequired]);
+  }, [prepaidRequired]);
 
   const priceFor = item => products.find(p => String(p.id) === String(item.productId))?.price ?? item.product?.price;
   const oneTimePaise = cart.filter(item => item.buyType !== 'subscription').reduce((sum, item) => {
@@ -546,10 +538,6 @@ export const CheckoutModal = () => {
       return;
     }
 
-    if (subscriptionItems.some(requiresApproval) && subscriptionBillingType !== 'prepaid') {
-      setSubmitError('Choose prepaid billing for approval-required products.');
-      return;
-    }
 
     if (prepaidRequired && paymentMethod !== 'upi') {
       setSubmitError('Prepaid subscriptions require online payment.');
@@ -633,11 +621,11 @@ export const CheckoutModal = () => {
 
       for (const [index, item] of subscriptionItems.entries()) {
 
-        const recurring = requiresApproval(item);
 
 
 
-        const subscriptionKey = `${index}:${JSON.stringify(item)}:${subscriptionStartDate}:${deliverySlot}:${recurring ? 'prepaid' : subscriptionBillingType}:${`${subscriptionPlanDays}:${deliveryFrequencies[item.id]}`}`;
+
+        const subscriptionKey = `${index}:${JSON.stringify(item)}:${subscriptionStartDate}:${deliverySlot}:${subscriptionBillingType}:${`${subscriptionPlanDays}:${deliveryFrequencies[item.id]}`}`;
 
         if (completedSubscriptionsRef.current.has(subscriptionKey)) {
 
@@ -659,7 +647,7 @@ export const CheckoutModal = () => {
 
             startDate: subscriptionStartDate,
 
-            billingType: recurring ? 'prepaid' : subscriptionBillingType,
+            billingType: subscriptionBillingType,
 
             planDays: subscriptionPlanDays,
 
@@ -1725,7 +1713,7 @@ export const CheckoutModal = () => {
 
                         { value: 'prepaid', label: 'Prepaid' },
 
-                        ...(!hasRecurringSubscription ? [{ value: 'postpaid', label: 'Postpaid' }] : [])
+                        { value: 'postpaid', label: 'Postpaid' }
 
                       ].map((option) => (
 

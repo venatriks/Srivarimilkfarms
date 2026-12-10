@@ -2654,7 +2654,7 @@ export const AppProvider = ({ children }) => {
          * Store "daily" in the database because
          * subscriptions.frequency has default "daily".
          */
-        const approvalRequired = ['p2', 'p3', 'p5'].includes(String(productId));
+
         const frequency = item?.frequency;
         if (!['daily', 'alternate'].includes(frequency)) throw new Error('Choose daily or alternate-day delivery.');
         /*
@@ -2670,7 +2670,7 @@ export const AppProvider = ({ children }) => {
           );
         }
 
-        if (approvalRequired && billingType !== 'prepaid') throw new Error('This product requires prepaid billing.');
+
         if (![7, 15, 30, 60, 180, 365].includes(planDays)) throw new Error('Select a valid subscription duration.');
 
         const {
