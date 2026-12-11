@@ -2223,6 +2223,7 @@ export const AppProvider = ({ children }) => {
             password,
 
             options: {
+              emailRedirectTo: 'https://srivarimilkfarms.com/',
               data: {
                 name,
                 phone:

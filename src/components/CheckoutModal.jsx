@@ -1,3 +1,4 @@
+import WhatsAppVerification from './WhatsAppVerification';
 import { calculatePack } from '../lib/productPacks.mjs';
 import { OrderConfirmation } from './InvoicePanel';
 import { API_BASE_URL } from '../lib/apiConfig';
@@ -1531,6 +1532,13 @@ export const CheckoutModal = () => {
                     </span>
 
                   </label>
+
+                  {subscriptionWhatsappConsent && validRegisteredWhatsappPhone && (
+                    <WhatsAppVerification key={registeredWhatsappPhone} />
+                  )}
+                  {subscriptionWhatsappConsent && (
+                    <p className="mt-2 text-xs">Verify your number to receive updates. You may complete checkout now and verify later in your dashboard.</p>
+                  )}
 
                   {!validRegisteredWhatsappPhone && (
                     <p className="mt-2 text-xs text-amber-700">
