@@ -2701,6 +2701,26 @@ export const AppProvider = ({ children }) => {
           throw subscriptionError;
         }
 
+        // The RPC has committed. Notification failure must never fail checkout.
+        if (item?.whatsappConsent === true && createdSubscription?.id) {
+          void (async () => {
+            try {
+              const { data } = await supabase.auth.getSession();
+              const token = data?.session?.access_token;
+              if (!token) return;
+              const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/whatsapp/subscription-notify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ subscription_id: createdSubscription.id }),
+                signal: AbortSignal.timeout(8000)
+              });
+              if (!response.ok) console.warn('WhatsApp wake unavailable; scheduled fallback retained');
+            } catch {
+              console.warn('WhatsApp wake unavailable; scheduled fallback retained');
+            }
+          })();
+        }
+
         /*
          * Immediately refresh the real Supabase
          * subscription list.
