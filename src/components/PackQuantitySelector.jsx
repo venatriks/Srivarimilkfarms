@@ -2,8 +2,8 @@ import React from 'react';
 
 
 import {
-  PRODUCT_PACKS,
   calculatePack,
+  packConfig,
   packLabel
 } from '../lib/productPacks.mjs';
 
@@ -46,7 +46,7 @@ export function PackQuantitySelector({
   selection,
   onChange
 }) {
-  const config = PRODUCT_PACKS[String(product.id)];
+  const config = packConfig(product.id);
 
   if (!config) return null;
 

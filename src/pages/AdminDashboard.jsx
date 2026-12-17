@@ -1,4 +1,8 @@
 import AdminPromotions from '../components/AdminPromotions';
+import RefundsToProcess from '../components/RefundsToProcess';
+import { ProductPriceEditor } from '../components/ProductPriceEditor';
+import { formatPackSize, packLabel } from '../lib/productPacks.mjs';
+import { packsText } from '../lib/orderPacks.mjs';
 import { useApprovalQueues, ApprovalQueue } from '../components/AdminApprovalQueues';
 import WhatsAppBudget from '../components/WhatsAppBudget';
 import AdminWhatsApp from '../components/AdminWhatsApp';
@@ -764,7 +768,7 @@ export const AdminDashboard = () => {
       ) ||
       quantity < 0
     ) {
-      showToast('Enter a valid non-negative whole number.', 'error');
+      showToast('Enter a valid stock quantity, up to 3 decimals.', 'error');
       return;
     }
 
@@ -809,7 +813,10 @@ export const AdminDashboard = () => {
     category: 'Raw Milk',
     price: 80,
     initialStock: '0',
-    unit: '1 Liter Bottle',
+    baseUnit: 'L',
+    packSizes: [500, 1000],
+    approvalRequired: true,
+    subscriptionAvailable: false,
     description: '',
     image: `${import.meta.env.BASE_URL}images/a2_milk.webp`,
     protein: '3.4 g',
@@ -1014,7 +1021,7 @@ export const AdminDashboard = () => {
       initialStock > 2147483647
     ) {
       showToast(
-        'Enter a valid non-negative whole number for initial stock.',
+        'Enter a valid initial stock, up to 3 decimals.',
         'error'
       );
       return;
@@ -1025,7 +1032,10 @@ export const AdminDashboard = () => {
       name: newProd.name,
       category: newProd.category,
       price: newProd.price,
-      unit: newProd.unit,
+      baseUnit: newProd.baseUnit,
+      packSizes: newProd.packSizes,
+      approvalRequired: newProd.approvalRequired,
+      subscriptionAvailable: newProd.subscriptionAvailable,
       description: newProd.description,
       image: newProd.image,
       nutritionalInfo: {
@@ -1048,7 +1058,10 @@ export const AdminDashboard = () => {
       category: 'Raw Milk',
       price: 80,
       initialStock: '0',
-      unit: '1 Liter Bottle',
+      baseUnit: 'L',
+      packSizes: [500, 1000],
+      approvalRequired: true,
+      subscriptionAvailable: false,
       description: '',
       image: `${import.meta.env.BASE_URL}images/a2_milk.webp`,
       protein: '3.4 g',
@@ -1497,7 +1510,9 @@ export const AdminDashboard = () => {
       </button>
 
       <button type="button" onClick={() => setActiveTab('promotions')} className="mb-4 ml-2 px-5 py-3 rounded-2xl font-bold text-sm border border-green-200">Offers &amp; Promotions</button>
+      <button type="button" onClick={() => setActiveTab('refunds')} className="mb-4 ml-2 px-5 py-3 rounded-2xl font-bold text-sm border border-green-200">Refunds to Process</button>
       {activeTab === 'promotions' && <AdminPromotions />}
+      {activeTab === 'refunds' && <RefundsToProcess users={dbUsers} products={products} showToast={showToast} />}
 
       {activeTab === 'whatsapp' && (
         <>
@@ -1570,7 +1585,17 @@ export const AdminDashboard = () => {
                       <span className="text-[10px] text-stone-400 block">{item.phone}</span>
                     </td>
                     <td className="py-4 px-4 text-stone-600 max-w-xs">{item.address}</td>
-                    <td className="py-4 px-4 font-bold text-stone-800">{item.product} ({item.quantity})</td>
+                    <td className="py-4 px-4 font-bold text-stone-800">
+                      {item.product} ({item.quantity})
+                      {(() => {
+                        const plan = subscriptions.find(s => s.id === item.subscriptionId);
+                        return plan?.packSize != null && (
+                          <span className="block text-[10px] font-medium text-stone-500">
+                            Packs: {packLabel(plan.productId, plan.packSize)} × {plan.packCount}
+                          </span>
+                        );
+                      })()}
+                    </td>
                     <td className="py-4 px-4 text-stone-500">
                       {(() => {
                         const isRecurringProduct =
@@ -1924,7 +1949,14 @@ export const AdminDashboard = () => {
                           <div className="font-semibold text-stone-800">{subscription.productName || 'Milk Product'}</div>
                           <div className="text-xs text-stone-500">{subscription.productId}</div>
                         </td>
-                        <td className="px-4 py-4 align-top font-semibold">{subscription.quantity} {subscription.unit || 'Liter'}</td>
+                        <td className="px-4 py-4 align-top font-semibold">
+                          {subscription.quantity} {subscription.unit || 'Liter'}
+                          {subscription.packSize != null && (
+                            <div className="text-xs font-normal text-stone-500">
+                              {packLabel(subscription.productId, subscription.packSize)} × {subscription.packCount}
+                            </div>
+                          )}
+                        </td>
                         <td className="px-4 py-4 align-top">{subscription.frequencyLabel || (String(subscription.frequency).toLowerCase() === 'daily' ? 'Daily Morning' : subscription.frequency || '—')}</td>
                         <td className="px-4 py-4 align-top">{subscription.deliverySlot || '—'}</td>
                         <td className="px-4 py-4 align-top">{subscription.startDate || '—'}</td>
@@ -2214,28 +2246,17 @@ export const AdminDashboard = () => {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3 border-t border-stone-200 text-xs">
-                  <div>
-                    <label className="text-stone-500 block font-medium">Price (₹)</label>
-                    <input
-                      type="number"
-                      value={prod.price}
-                      onChange={(e) => updateProductStockOrPrice(prod.id, { price: Number(e.target.value) })}
-                      className="w-full px-2.5 py-1.5 bg-white rounded-lg border border-stone-300 font-bold text-[#042B1B]"
-                    />
-                  </div>
+                  <ProductPriceEditor
+                    product={prod}
+                    onSave={price => updateProductStockOrPrice(prod.id, { price })}
+                  />
 
                   <div>
                     <label className="text-stone-500 block font-medium">
                       Physical Stock
                     </label>
                     <p className="font-bold text-[#042B1B] py-1.5">
-                      {prod.stockCount} {
-  ['p2', 'p3', 'p5'].includes(String(prod.id))
-    ? 'KG'
-    : ['p1', 'p4', 'p6'].includes(String(prod.id))
-      ? 'L'
-      : (prod.unit || 'units')
-}
+                      {prod.stockCount} {prod.baseUnit || prod.unit || 'units'}
                     </p>
                     <button
                       type="button"
@@ -2263,7 +2284,7 @@ export const AdminDashboard = () => {
                       <input
                         type="number"
                         min="0"
-                        step="1"
+                        step="0.001"
                         value={stockDrafts[prod.id]?.quantity ?? ''}
                         onChange={(e) => {
                           const value = e.target.value;
@@ -3391,15 +3412,58 @@ export const AdminDashboard = () => {
             </div>
 
             <div className="space-y-1">
-              <label className="font-medium text-stone-600">Unit Description</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. 500ml Glass Pouch"
-                value={newProd.unit}
-                onChange={(e) => setNewProd({ ...newProd, unit: e.target.value })}
+              <label className="font-medium text-stone-600" htmlFor="new-product-unit">Sold by (price and stock are per 1 L or 1 KG)</label>
+              <select
+                id="new-product-unit"
+                value={newProd.baseUnit}
+                onChange={(e) => setNewProd({ ...newProd, baseUnit: e.target.value })}
                 className="w-full p-3 bg-stone-50 rounded-xl border border-stone-300 text-xs text-[#042B1B] focus:outline-none"
-              />
+              >
+                <option value="L">Litre (L)</option>
+                <option value="KG">Kilogram (KG)</option>
+              </select>
+            </div>
+
+            <fieldset className="space-y-1">
+              <legend className="font-medium text-stone-600">Pack sizes</legend>
+              <div className="flex flex-wrap gap-3">
+                {[250, 500, 1000, 5000, 10000].map(size => (
+                  <label key={size} className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={newProd.packSizes.includes(size)}
+                      onChange={(e) => setNewProd({
+                        ...newProd,
+                        packSizes: e.target.checked
+                          ? [...newProd.packSizes, size]
+                          : newProd.packSizes.filter(s => s !== size)
+                      })}
+                    />
+                    {formatPackSize(size, newProd.baseUnit)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="space-y-2">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={newProd.subscriptionAvailable}
+                  onChange={(e) => setNewProd({ ...newProd, subscriptionAvailable: e.target.checked })}
+                />
+                Offer as a subscription
+              </label>
+              {newProd.subscriptionAvailable && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.approvalRequired}
+                    onChange={(e) => setNewProd({ ...newProd, approvalRequired: e.target.checked })}
+                  />
+                  Customers need admin approval before subscribing
+                </label>
+              )}
             </div>
 
             {/* Nutritional Info Fields */}
@@ -4073,6 +4137,9 @@ export const AdminDashboard = () => {
                             <div key={idx} className="mb-1">
                               <span className="inline-block bg-stone-100 text-stone-800 px-2 py-0.5 rounded text-[11px] font-medium border border-stone-200">
                                 {resolveOrderProductName(item, products)} x{item.quantity} (₹{item.price * item.quantity})
+                                {packsText(ord.packs, item.product_id) && (
+                                  <span className="block text-[10px] text-stone-500">Packs: {packsText(ord.packs, item.product_id)}</span>
+                                )}
                               </span>
                               {refundAdjustments.status === 'ready' && (
                                 <OneTimeItemAdjustment
@@ -4302,7 +4369,12 @@ export const AdminDashboard = () => {
                 <div className="divide-y divide-amber-200/50">
                   {(selectedOneTimeOrderDetails.items || []).map((item, i) => (
                     <div key={i} className="py-2 flex justify-between">
-                      <span className="font-medium text-stone-800">{resolveOrderProductName(item, products)} x {item.quantity}</span>
+                      <span className="font-medium text-stone-800">
+                        {resolveOrderProductName(item, products)} x {item.quantity}
+                        {packsText(selectedOneTimeOrderDetails.packs, item.product_id) && (
+                          <span className="block text-[10px] text-stone-500">Packs: {packsText(selectedOneTimeOrderDetails.packs, item.product_id)}</span>
+                        )}
+                      </span>
                       <span className="font-bold text-[#042B1B]">₹{item.price * item.quantity}</span>
                     </div>
                   ))}

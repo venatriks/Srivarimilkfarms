@@ -16,6 +16,9 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { CustomerOrders } from '../components/CustomerAccountTabs';
+import { CustomerRefundStatus } from '../components/RefundsToProcess';
+import { packLabel } from '../lib/productPacks.mjs';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { getRecurringPaymentStatus } from '../lib/recurringPaymentStatus';
 import { createSubscriptionPaymentOrder } from '../lib/subscriptionPayment';
@@ -267,7 +270,10 @@ export const CustomerDashboard = () => {
 
     const confirmed = window.confirm(
       'Cancel this milk subscription? This will stop future deliveries. ' +
-      'Your subscription record will be retained.'
+      'Your subscription record will be retained.' +
+      (subscription.billingType === 'prepaid'
+        ? ' Any unused paid deliveries will be sent to the farm for refund review.'
+        : '')
     );
 
     if (!confirmed) return;
@@ -794,6 +800,11 @@ export const CustomerDashboard = () => {
                         <span className="text-lg font-bold text-[#0F3E2E]">
                           {quantity} {unit}
                           {unit === 'Liter' && quantity !== 1 ? 's' : ''}
+                          {subscription.packSize != null && (
+                            <small className="block text-[11px] font-medium text-stone-500">
+                              {packLabel(subscription.productId, subscription.packSize)} × {subscription.packCount}
+                            </small>
+                          )}
                         </span>
 
                         <button
@@ -904,18 +915,23 @@ export const CustomerDashboard = () => {
             </div>
           )}
 
+          <CustomerRefundStatus
+            userId={user.id}
+            refreshKey={subscriptions.filter(s => s.status === 'Cancelled').length}
+          />
           <PaymentReceiptHistory key={'receipts-' + user.id} />
           <HistoricalInvoices key={'orders-' + user.id} />
           <InvoiceHistory key={user.id} />
 
-          {/* Recent orders */}
-          <div className="bg-white rounded-3xl p-6 border border-[#0F3E2E]/10 shadow-md space-y-4">
+          <CustomerOrders key={'my-orders-' + user.id} />
+
+          {/* Older order records, shown only when there are any */}
+          {customerOrders.length > 0 && <div className="bg-white rounded-3xl p-6 border border-[#0F3E2E]/10 shadow-md space-y-4">
             <h3 className="font-serif-display text-xl font-bold text-[#0F3E2E] flex items-center space-x-2">
               <Package className="w-5 h-5 text-[#D4AF37]" />
               <span>Recent Delivery Orders</span>
             </h3>
 
-            {customerOrders.length > 0 ? (
               <div className="divide-y divide-stone-100 text-xs">
                 {customerOrders.map((order) => (
                   <div
@@ -945,22 +961,7 @@ export const CustomerDashboard = () => {
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="py-8 text-center">
-                <p className="text-sm text-stone-500">
-                  No delivery orders yet.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => navigate('/products')}
-                  className="mt-4 text-xs font-bold text-[#0F3E2E] hover:text-[#18523f]"
-                >
-                  Explore farm products →
-                </button>
-              </div>
-            )}
-          </div>
+          </div>}
         </div>
 
         {/* RIGHT COLUMN */}

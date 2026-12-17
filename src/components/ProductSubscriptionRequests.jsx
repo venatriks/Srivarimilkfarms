@@ -39,8 +39,8 @@ export function ProductSubscriptionRequests({ user, productId, admin = false, on
       await requireSession();
       const result = admin
         ? await supabase.from('product_subscription_requests').update({ status }).eq('customer_id', row.customer_id).eq('product_id', row.product_id).select().single()
-        : await supabase.from('product_subscription_requests').insert({ customer_id: user.id, product_id: productId });
-      if (result.error && !( !admin && result.error.code === '23505')) throw result.error;
+        : await supabase.rpc('smf_request_product_subscription', { p_product_id: productId });
+      if (result.error) throw result.error;
       setState({ key, rows: [], error: '', loading: true });
       setRevision(v => v + 1);
     } catch (error) {
@@ -55,7 +55,7 @@ export function ProductSubscriptionRequests({ user, productId, admin = false, on
   if (admin) return <section className="p-3 space-y-2 text-sm"><strong>Product subscription requests</strong>{current.rows.length === 0 && <p>No requests.</p>}{current.rows.map(r => <div key={r.customer_id + r.product_id} className="border p-2 rounded break-words"><p>{r.customer_id} · {({p2:'Ghee',p3:'Paneer',p5:'Butter'})[r.product_id]} · {r.status}</p><button disabled={busy} onClick={() => act(r,'approved')}>Approve</button> <button disabled={busy} onClick={() => act(r,'rejected')}>Reject</button></div>)}</section>;
   const status = current.rows[0]?.status;
   if (status === 'pending') return <button className={buttonClass} disabled>Approval Pending</button>;
-  if (status === 'rejected') return <button className={buttonClass} disabled title="Contact support">Request Rejected</button>;
+  if (status === 'rejected') return <button type="button" className={buttonClass} disabled={busy} onClick={() => act()} title="Your last request was not approved. You can ask again.">Not Approved · Ask Again</button>;
   if (status === 'approved') return <button type="button" className={buttonClass} disabled={!canSubscribe || busy} onClick={onSubscribe}>Subscribe Now</button>;
   return <button type="button" className={buttonClass} disabled={busy} onClick={() => act()}>Request Subscription</button>;
 }

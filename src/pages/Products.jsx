@@ -6,16 +6,17 @@ import {
   Plus, Sparkles, Check, ChevronDown, RefreshCw, Lock, User
 } from 'lucide-react';
 import { ProductSubscriptionRequests } from '../components/ProductSubscriptionRequests';
+import { defaultPackSelection } from '../lib/productPacks.mjs';
 import { useApp } from '../context/AppContext';
 
 export const Products = () => {
   const { products, addToCart, setSelectedLabProduct, user } = useApp();
   const [packSelections, setPackSelections] = useState({});
-  const selectionFor = product => packSelections[product.id] ?? { size: 1000, count: 1 };
-  const outOfStock = product => product.inStock === false || !(Number(product.stockCount) > 0);
+  const selectionFor = product => packSelections[product.id] ?? defaultPackSelection(product.id);
+  const outOfStock = product => product.inStock === false || !(Number(product.availableStock) > 0);
   const canBuy = product => {
     const quantity = legacyQuantity(product, selectionFor(product));
-    return !outOfStock(product) && quantity !== null && quantity <= Number(product.stockCount);
+    return !outOfStock(product) && quantity !== null && quantity <= Number(product.availableStock);
   };
   const addSelectedPack = (product, type) => {
     if (!canBuy(product) || (type === 'subscription' && !product.subscriptionAvailable)) return;
@@ -249,7 +250,7 @@ export const Products = () => {
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-1.5 items-end min-w-0">
-                  {['p2','p3','p5'].includes(String(product.id)) ? (
+                  {product.approvalRequired && product.subscriptionAvailable ? (
                       outOfStock(product) ? <button type="button" disabled className="w-full min-h-[36px] rounded-lg bg-[#D4AF37] text-[#0F3E2E] text-[11px] font-bold opacity-40 cursor-not-allowed">Request Subscription</button> : (
                     <ProductSubscriptionRequests user={user} productId={product.id} canSubscribe={canBuy(product) && product.subscriptionAvailable} onSubscribe={() => addSelectedPack(product, 'subscription')} />
                       )

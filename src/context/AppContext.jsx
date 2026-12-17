@@ -1,4 +1,5 @@
-import { calculatePack } from '../lib/productPacks.mjs';
+import { calculatePack, packConfig, requiresApproval, setPackConfig } from '../lib/productPacks.mjs';
+import { fetchOrderPacks } from '../lib/orderPacks.mjs';
 import { API_BASE_URL } from '../lib/apiConfig';
 import React, {
   createContext,
@@ -40,7 +41,7 @@ const formatDate = value => {
   }
 };
 
-const mapProduct = p => ({
+const mapProduct = (p, available) => ({
   id: p.id,
   name: p.name || '',
   category: p.category || '',
@@ -63,6 +64,10 @@ const mapProduct = p => ({
   description: p.description || '',
   inStock: p.in_stock !== false,
   stockCount: Number(p.stock_count || 0),
+  // Stock not promised to open orders or upcoming subscription deliveries.
+  availableStock: Number(available?.[p.id] ?? p.stock_count ?? 0),
+  baseUnit: packConfig(p.id)?.unit || '',
+  approvalRequired: requiresApproval(p.id),
   subscriptionAvailable: p.subscription_available !== false,
   labParameters: p.lab_parameters || {},
   nutritionalInfo: p.nutritional_info || {}
@@ -114,6 +119,9 @@ const mapSubscription = ({
 
     quantity:
       Number(subscription.quantity || 0),
+
+    packSize: subscription.pack_size ?? null,
+    packCount: subscription.pack_count ?? null,
 
     /*
      * Database stores "daily".
@@ -579,19 +587,20 @@ export const AppProvider = ({ children }) => {
 
   const fetchProducts =
     useCallback(async () => {
-      const {
-        data,
-        error
-      } =
-        await supabase
+      const [
+        { data, error },
+        packs,
+        availability
+      ] = await Promise.all([
+        supabase
           .from('products')
           .select('*')
-          .order(
-            'created_at',
-            {
-              ascending: false
-            }
-          );
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('product_pack_config')
+          .select('product_id,base_unit,allowed_sizes,approval_required'),
+        supabase.rpc('smf_product_availability')
+      ]);
 
       if (error) {
         console.error(
@@ -602,7 +611,15 @@ export const AppProvider = ({ children }) => {
         return;
       }
 
-      setProducts((data || []).map(mapProduct));
+      // Built-in packs and physical stock are used if either lookup fails.
+      if (packs.error) console.warn('Pack settings unavailable', packs.error.code);
+      else setPackConfig(packs.data);
+      if (availability.error) console.warn('Availability unavailable', availability.error.code);
+
+      const available = Object.fromEntries(
+        (availability.data || []).map(row => [row.product_id, row.available_stock])
+      );
+      setProducts((data || []).map(p => mapProduct(p, available)));
     }, []);
 
 
@@ -1199,10 +1216,16 @@ export const AppProvider = ({ children }) => {
         return;
       }
 
+      const orderPacks = await fetchOrderPacks(
+        supabase,
+        (data || []).map(order => order.id)
+      );
+
       setOneTimeOrders(
         (data || []).map(
           order => ({
             id: order.id,
+            packs: orderPacks[order.id] || [],
             orderNumber: order.order_number || order.id,
             customerName:
               order.customer_name,
@@ -1857,7 +1880,7 @@ export const AppProvider = ({ children }) => {
 
     if (!currentProduct ||
       currentProduct.inStock === false ||
-      Number(currentProduct.stockCount || 0) <= 0) {
+      Number(currentProduct.availableStock || 0) <= 0) {
       showToast(
         'This product is currently out of stock.',
         'error'
@@ -1890,7 +1913,7 @@ export const AppProvider = ({ children }) => {
       );
 
     if (existingQuantity + requestedQuantity >
-      Number(currentProduct.stockCount || 0)) {
+      Number(currentProduct.availableStock || 0)) {
       showToast(
         'Requested quantity exceeds available stock.',
         'error'
@@ -2070,7 +2093,7 @@ export const AppProvider = ({ children }) => {
           !currentProduct ||
           currentProduct.inStock === false ||
           otherQuantity + calculated.quantity >
-            Number(currentProduct.stockCount || 0)
+            Number(currentProduct.availableStock || 0)
         )) {
           showToast('Insufficient product stock.', 'error');
           return;
@@ -2107,7 +2130,7 @@ export const AppProvider = ({ children }) => {
         if (!currentProduct ||
           currentProduct.inStock === false ||
           totalQuantity + Number(delta) >
-          Number(currentProduct.stockCount || 0)) {
+          Number(currentProduct.availableStock || 0)) {
           showToast(
             'Insufficient product stock.',
             'error'
@@ -2699,6 +2722,16 @@ export const AppProvider = ({ children }) => {
           );
 
           throw subscriptionError;
+        }
+
+        // Keep the customer's pack choice. The quantity is already saved.
+        if (item?.packSize != null && createdSubscription?.id) {
+          const { error: packError } = await supabase.rpc('smf_set_subscription_pack', {
+            p_subscription_id: createdSubscription.id,
+            p_pack_size: Number(item.packSize),
+            p_pack_count: Number(item.packCount)
+          });
+          if (packError) console.warn('Subscription pack choice not saved', packError.code);
         }
 
         // The RPC has committed. Notification failure must never fail checkout.
@@ -3418,10 +3451,6 @@ export const AppProvider = ({ children }) => {
     };
 
   const addProduct = async newProdData => {
-    const prodId =
-      newProdData.id ||
-      `p-${Date.now()}-${crypto.randomUUID()}`;
-
     const initialStock = Number(newProdData.initialStock);
 
     if (
@@ -3443,17 +3472,19 @@ export const AppProvider = ({ children }) => {
     }
 
     const { error } = await supabase.rpc(
-      'create_product_with_initial_stock',
+      'smf_create_product',
       {
-        p_product_id: prodId,
         p_name: newProdData.name,
         p_category: newProdData.category,
         p_price: Number(newProdData.price || 0),
-        p_unit: newProdData.unit || '',
         p_image: newProdData.image || '',
         p_description: newProdData.description || '',
         p_nutritional_info: newProdData.nutritionalInfo || {},
-        p_initial_stock: initialStock
+        p_initial_stock: initialStock,
+        p_base_unit: newProdData.baseUnit,
+        p_pack_sizes: newProdData.packSizes,
+        p_approval_required: newProdData.approvalRequired,
+        p_subscription_available: newProdData.subscriptionAvailable
       }
     );
 

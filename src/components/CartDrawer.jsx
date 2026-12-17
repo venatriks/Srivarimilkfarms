@@ -114,7 +114,7 @@ export const CartDrawer = () => {
                                 Number(item.packSize)
                               )} × {item.packCount} packs
                               <span className="block">
-                                Total: {item.quantity} {liveProduct(item).unit}
+                                Total: {item.quantity} {liveProduct(item).baseUnit || liveProduct(item).unit}
                               </span>
                             </span>
                           )}

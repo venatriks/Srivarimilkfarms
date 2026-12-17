@@ -8,16 +8,17 @@ import {
   ArrowRight, HeartHandshake, FlaskConical, Snowflake, Leaf,
   Star, ChevronRight, Calculator, FileText, Zap, RefreshCw, Lock
 } from 'lucide-react';
+import { defaultPackSelection } from '../lib/productPacks.mjs';
 import { useApp } from '../context/AppContext';
 
 export const Home = () => {
   const { products, addToCart, setSelectedLabProduct, showToast, user } = useApp();
   const [packSelections, setPackSelections] = useState({});
-  const selectionFor = product => packSelections[product.id] ?? { size: 1000, count: 1 };
-  const outOfStock = product => product.inStock === false || !(Number(product.stockCount) > 0);
+  const selectionFor = product => packSelections[product.id] ?? defaultPackSelection(product.id);
+  const outOfStock = product => product.inStock === false || !(Number(product.availableStock) > 0);
   const canBuy = product => {
     const quantity = legacyQuantity(product, selectionFor(product));
-    return !outOfStock(product) && quantity !== null && quantity <= Number(product.stockCount);
+    return !outOfStock(product) && quantity !== null && quantity <= Number(product.availableStock);
   };
   const addSelectedPack = (product, type) => {
     if (!canBuy(product) || (type === 'subscription' && !product.subscriptionAvailable)) return;
@@ -260,7 +261,7 @@ export const Home = () => {
                   </div>
 
                   <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-1.5 items-end min-w-0">
-                    {['p2','p3','p5'].includes(String(product.id)) ? (
+                    {product.approvalRequired && product.subscriptionAvailable ? (
                       outOfStock(product) ? <button type="button" disabled className="w-full min-h-[36px] rounded-lg bg-[#D4AF37] text-[#0F3E2E] text-[11px] font-bold opacity-40 cursor-not-allowed">Request Subscription</button> : (
                       <ProductSubscriptionRequests user={user} productId={product.id} canSubscribe={canBuy(product) && product.subscriptionAvailable} onSubscribe={() => addSelectedPack(product, 'subscription')} />
                       )
@@ -374,7 +375,7 @@ export const Home = () => {
                 </div>
 
                 <button
-                  disabled={!products[0] || products[0].inStock === false || Number(products[0].stockCount || 0) < Math.ceil(Number(calculatedDailyLiters)) || !products[0].subscriptionAvailable}
+                  disabled={!products[0] || products[0].inStock === false || Number(products[0].availableStock || 0) < Math.ceil(Number(calculatedDailyLiters)) || !products[0].subscriptionAvailable}
                   onClick={() => addToCart(products[0], Math.ceil(Number(calculatedDailyLiters)), 'subscription')}
                   className="w-full py-3 bg-[#0F3E2E] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#18523f] transition-all shadow-md flex items-center justify-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
