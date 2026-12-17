@@ -1091,11 +1091,17 @@ export const AdminDashboard = () => {
     }
   };
 
+  const deliveryProductName = (item) =>
+    products.find(product => String(product.id) === String(item.product))?.name || String(item.product || '');
+  const deliveryDateLabel = (item) =>
+    String(item.date || '').slice(0, 10).split('-').reverse().join('-');
+
   const filteredDist = distributionList
     .filter(d =>
       String(d.customerName || '').toLowerCase().includes(searchDist.toLowerCase()) ||
       String(d.address || '').toLowerCase().includes(searchDist.toLowerCase()) ||
-      String(d.product || '').toLowerCase().includes(searchDist.toLowerCase())
+      deliveryProductName(d).toLowerCase().includes(searchDist.toLowerCase()) ||
+      deliveryDateLabel(d).includes(searchDist)
     );
 
   const filteredUsers = dbUsers.filter(u =>
@@ -1235,7 +1241,7 @@ export const AdminDashboard = () => {
   );
 
   const totalDispatchLiters = tomorrowDeliveries.reduce((sum, item) => {
-    const matches = String(item.quantity || '').matchAll(/(\d+(?:\.\d+)?)\s*Liters?\b/gi);
+    const matches = String(item.quantity || '').matchAll(/(\d+(?:\.\d+)?)\s*L(?:iters?)?\b/gi);
     return sum + Array.from(matches).reduce(
       (liters, match) => liters + Number(match[1]), 0
     );
@@ -1247,7 +1253,7 @@ export const AdminDashboard = () => {
   );
 
   const manifestMilkLiters = manifestDeliveries.reduce((sum, item) => {
-    const matches = String(item.quantity || '').matchAll(/(\d+(?:\.\d+)?)\s*Liters?\b/gi);
+    const matches = String(item.quantity || '').matchAll(/(\d+(?:\.\d+)?)\s*L(?:iters?)?\b/gi);
     return sum + Array.from(matches).reduce(
       (liters, match) => liters + Number(match[1]), 0
     );
@@ -1570,7 +1576,7 @@ export const AdminDashboard = () => {
                   <th className="py-3.5 px-4">Customer Name</th>
                   <th className="py-3.5 px-4">Delivery Address</th>
                   <th className="py-3.5 px-4">Order Items</th>
-                  <th className="py-3.5 px-4">Slot</th>
+                  <th className="py-3.5 px-4">Delivery Date & Slot</th>
                   <th className="py-3.5 px-4">Bottle Return</th>
                   <th className="py-3.5 px-4">Assigned Agent</th>
                   <th className="py-3.5 px-4">Status</th>
@@ -1586,7 +1592,7 @@ export const AdminDashboard = () => {
                     </td>
                     <td className="py-4 px-4 text-stone-600 max-w-xs">{item.address}</td>
                     <td className="py-4 px-4 font-bold text-stone-800">
-                      {item.product} ({item.quantity})
+                      {deliveryProductName(item)} ({item.quantity})
                       {(() => {
                         const plan = subscriptions.find(s => s.id === item.subscriptionId);
                         return plan?.packSize != null && (
@@ -1597,6 +1603,7 @@ export const AdminDashboard = () => {
                       })()}
                     </td>
                     <td className="py-4 px-4 text-stone-500">
+                      <span className="block whitespace-nowrap font-bold text-[#042B1B]">{deliveryDateLabel(item)}</span>
                       {(() => {
                         const isRecurringProduct =
                           ['p2', 'p3', 'p5'].includes(String(item.product)) &&
@@ -3660,7 +3667,7 @@ export const AdminDashboard = () => {
                           {item.address}
                         </td>
                         <td className="p-2 border border-stone-300 font-bold text-[#042B1B]">
-                          {item.product} ({item.quantity})
+                          {deliveryProductName(item)} ({item.quantity})
                         </td>
                         <td className="p-2 border border-stone-300 text-center text-[10px] text-stone-700">
                           {item.deliverySlot}
