@@ -1724,9 +1724,15 @@ export const AdminDashboard = () => {
                             return;
                           }
 
+                          let reason = '';
+                          if (selectedStatus === 'Cancelled') {
+                            reason = window.prompt(`Why was the ${item.date} delivery for ${item.customerName} not made? Any refund must be processed separately:`);
+                            if (reason === null) return;
+                          }
+
                           setUpdatingDeliveryStatusId(item.id);
                           try {
-                            await updateDistributionStatus(item.id, selectedStatus);
+                            await updateDistributionStatus(item.id, selectedStatus, reason);
                           } catch (error) {
                             console.error('Delivery status update failed:', error);
                             showToast('Unable to update delivery status.', 'error');
@@ -1751,7 +1757,7 @@ export const AdminDashboard = () => {
                           value="Delivered"
                           disabled={isRecurringProductDelivery(item) && !getRosterConfirmation(item)}
                         >Delivered</option>
-                        {isRecurringProductDelivery(item) && (
+                        {(item.subscriptionId || getRosterStatus(item) === 'Cancelled') && (
                           <option value="Cancelled">Cancelled</option>
                         )}
                       </select>

@@ -3798,7 +3798,8 @@ export const AppProvider = ({ children }) => {
   const updateDistributionStatus =
     async (
       distId,
-      newStatus
+      newStatus,
+      cancellationReason = ''
     ) => {
       if (typeof distId !== 'string' || !distId.trim()) {
         showToast('Invalid delivery ID.', 'error');
@@ -3810,12 +3811,23 @@ export const AppProvider = ({ children }) => {
         return false;
       }
 
-      const allowedStatuses = ['Pending', 'In Transit', 'Delivered'];
+      const allowedStatuses = ['Pending', 'In Transit', 'Delivered', 'Cancelled'];
+      const reason = cancellationReason.trim();
 
       if (!allowedStatuses.includes(newStatus)) {
         showToast('Invalid delivery status.', 'error');
         return false;
       }
+
+      if (newStatus === 'Cancelled' && !reason) {
+        showToast('Cancellation reason is required.', 'error');
+        return false;
+      }
+
+      const changes = {
+        status: newStatus,
+        cancellation_reason: newStatus === 'Cancelled' ? reason : null
+      };
 
       const {
         data,
@@ -3823,10 +3835,7 @@ export const AppProvider = ({ children }) => {
       } =
         await supabase
           .from('deliveries')
-          .update({
-            status:
-              newStatus
-          })
+          .update(changes)
           .eq(
             'id',
             distId
@@ -3869,7 +3878,8 @@ export const AppProvider = ({ children }) => {
                 ? {
                   ...delivery,
                   status:
-                    newStatus
+                    newStatus,
+                  cancellationReason: changes.cancellation_reason
                 }
                 : delivery
           )
