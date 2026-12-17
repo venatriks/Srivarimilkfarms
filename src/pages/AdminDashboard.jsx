@@ -184,13 +184,8 @@ export const AdminDashboard = () => {
   const [deliveryEditOverrides, setDeliveryEditOverrides] = useState({});
 
   const openDeliveryEditor = (item) => {
-    const currentStatus = getRosterStatus(item);
-
-    if (
-      isRecurringProductDelivery(item) &&
-      ['Delivered', 'Cancelled'].includes(currentStatus)
-    ) {
-      showToast('Finalized recurring delivery cannot be edited.', 'error');
+    if (isDeliveryLocked(item)) {
+      showToast('This delivery is final and cannot be edited.', 'error');
       return;
     }
 
@@ -357,6 +352,11 @@ export const AdminDashboard = () => {
 
   const getRosterStatus = (item) =>
     recurringStatusOverrides[item.id] || item.status;
+
+  // A cancelled delivery is final. Ghee, paneer and butter also lock once delivered.
+  const isDeliveryLocked = (item) =>
+    getRosterStatus(item) === 'Cancelled' ||
+    (isRecurringProductDelivery(item) && getRosterStatus(item) === 'Delivered');
 
   const getRosterConfirmation = (item) =>
     confirmedDeliveryOverrides[item.id]?.confirmedAt || item.confirmedAt;
@@ -1666,8 +1666,7 @@ export const AdminDashboard = () => {
                         }}
                         disabled={
                           updatingDeliveryAgentId !== null ||
-                          (isRecurringProductDelivery(item) &&
-                            ['Delivered', 'Cancelled'].includes(getRosterStatus(item)))
+                          isDeliveryLocked(item)
                         }
                         aria-label={`Assigned delivery agent for ${item.customerName}`}
                         className="px-2 py-1 bg-stone-100 border border-stone-200 rounded-lg text-[11px] font-semibold text-[#042B1B] focus:outline-none"
@@ -1706,10 +1705,7 @@ export const AdminDashboard = () => {
                     </td>
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-2">
-                        {!(
-                          isRecurringProductDelivery(item) &&
-                          ['Delivered', 'Cancelled'].includes(getRosterStatus(item))
-                        ) && (
+                        {!isDeliveryLocked(item) && (
                           <button
                             type="button"
                             onClick={() => openDeliveryEditor(item)}
@@ -1733,7 +1729,7 @@ export const AdminDashboard = () => {
 
                           let reason = '';
                           if (selectedStatus === 'Cancelled') {
-                            reason = window.prompt(`Why was the ${item.date} delivery for ${item.customerName} not made? Any refund must be processed separately:`);
+                            reason = window.prompt(`Why was the ${item.date} delivery for ${item.customerName} not made? Cancelling is final. Any refund must be processed separately:`);
                             if (reason === null) return;
                           }
 
@@ -1749,8 +1745,7 @@ export const AdminDashboard = () => {
                         }}
                         disabled={
                           updatingDeliveryStatusId !== null ||
-                          (isRecurringProductDelivery(item) &&
-                            ['Delivered', 'Cancelled'].includes(getRosterStatus(item)))
+                          isDeliveryLocked(item)
                         }
                         aria-label={`Delivery status for ${item.customerName}`}
                         className="px-2 py-1 bg-stone-100 border border-stone-200 rounded-lg text-[11px] font-semibold text-[#042B1B] focus:outline-none disabled:opacity-50"
