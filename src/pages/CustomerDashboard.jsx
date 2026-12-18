@@ -16,7 +16,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { CustomerOrders } from '../components/CustomerAccountTabs';
+import { CustomerOrders, CustomerProfile } from '../components/CustomerAccountTabs';
 import { CustomerRefundStatus } from '../components/RefundsToProcess';
 import { packLabel } from '../lib/productPacks.mjs';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -80,6 +80,10 @@ const getNextRecurringDate = (startDate, frequency) => {
 
 export const CustomerDashboard = () => {
   const navigate = useNavigate();
+  const [accountSection, setAccountSection] = useState(() => {
+    const hash = window.location.hash.replace('#', '');
+    return ['orders', 'profile'].includes(hash) ? hash : 'subscriptions';
+  });
 
   const {
     user,
@@ -397,6 +401,29 @@ export const CustomerDashboard = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <WhatsAppVerification />
+      <nav className="flex flex-wrap gap-2 mb-6" aria-label="My account">
+        {[
+          ['subscriptions', 'My Subscriptions'],
+          ['orders', 'My Orders'],
+          ['profile', 'My Profile']
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setAccountSection(key)}
+            aria-pressed={accountSection === key}
+            className={`px-5 py-2.5 rounded-2xl text-sm font-bold border transition-all ${accountSection === key
+              ? 'bg-[#0F3E2E] text-white border-[#0F3E2E] shadow-md'
+              : 'bg-white text-[#0F3E2E] border-[#0F3E2E]/20 hover:bg-stone-50'
+              }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      {accountSection === 'orders' && <CustomerOrders key={'my-orders-' + user.id} />}
+      {accountSection === 'profile' && <CustomerProfile key={'my-profile-' + user.id} />}
+      {accountSection === 'subscriptions' && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN */}
         <div className="lg:col-span-2 space-y-6 sm:space-y-10">
@@ -928,8 +955,6 @@ export const CustomerDashboard = () => {
           <HistoricalInvoices key={'orders-' + user.id} />
           <InvoiceHistory key={user.id} />
 
-          <CustomerOrders key={'my-orders-' + user.id} />
-
           {/* Older order records, shown only when there are any */}
           {customerOrders.length > 0 && <div className="bg-white rounded-3xl p-6 border border-[#0F3E2E]/10 shadow-md space-y-4">
             <h3 className="font-serif-display text-xl font-bold text-[#0F3E2E] flex items-center space-x-2">
@@ -1034,6 +1059,7 @@ export const CustomerDashboard = () => {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };
