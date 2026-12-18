@@ -1497,25 +1497,43 @@ export const AdminDashboard = () => {
             <span className="truncate">Add Product</span>
           </button>
 
+          <button
+            onClick={() => setActiveTab('whatsapp')}
+            className={`py-3 px-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-center shadow-xs border ${activeTab === 'whatsapp'
+              ? 'bg-[#042B1B] text-white border-[#042B1B] shadow-md'
+              : 'bg-white text-stone-700 hover:bg-stone-100 border-stone-200/70'
+              }`}
+          >
+            <Phone className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
+            <span className="truncate">WhatsApp Messaging</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('promotions')}
+            className={`py-3 px-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-center shadow-xs border ${activeTab === 'promotions'
+              ? 'bg-[#042B1B] text-white border-[#042B1B] shadow-md'
+              : 'bg-white text-stone-700 hover:bg-stone-100 border-stone-200/70'
+              }`}
+          >
+            <Tag className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
+            <span className="truncate">Offers &amp; Promotions</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('refunds')}
+            className={`py-3 px-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-center shadow-xs border ${activeTab === 'refunds'
+              ? 'bg-[#042B1B] text-white border-[#042B1B] shadow-md'
+              : 'bg-white text-stone-700 hover:bg-stone-100 border-stone-200/70'
+              }`}
+          >
+            <CreditCard className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
+            <span className="truncate">Refunds to Process</span>
+          </button>
+
         </div>
       </div>
 
 
-      <button
-        type="button"
-        onClick={() => setActiveTab('whatsapp')}
-        className={`mb-4 px-5 py-3 rounded-2xl
-          font-bold text-sm transition-all border ${
-            activeTab === 'whatsapp'
-              ? 'bg-green-800 text-white'
-              : 'bg-white text-green-800 border-green-200'
-          }`}
-      >
-        WhatsApp Messaging
-      </button>
-
-      <button type="button" onClick={() => setActiveTab('promotions')} className="mb-4 ml-2 px-5 py-3 rounded-2xl font-bold text-sm border border-green-200">Offers &amp; Promotions</button>
-      <button type="button" onClick={() => setActiveTab('refunds')} className="mb-4 ml-2 px-5 py-3 rounded-2xl font-bold text-sm border border-green-200">Refunds to Process</button>
       {activeTab === 'promotions' && <AdminPromotions />}
       {activeTab === 'refunds' && <RefundsToProcess users={dbUsers} products={products} showToast={showToast} />}
 
