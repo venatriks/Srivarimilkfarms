@@ -353,10 +353,9 @@ export const AdminDashboard = () => {
   const getRosterStatus = (item) =>
     recurringStatusOverrides[item.id] || item.status;
 
-  // A cancelled delivery is final. Ghee, paneer and butter also lock once delivered.
+  // Delivered and cancelled deliveries are final.
   const isDeliveryLocked = (item) =>
-    getRosterStatus(item) === 'Cancelled' ||
-    (isRecurringProductDelivery(item) && getRosterStatus(item) === 'Delivered');
+    ['Delivered', 'Cancelled'].includes(getRosterStatus(item));
 
   const getRosterConfirmation = (item) =>
     confirmedDeliveryOverrides[item.id]?.confirmedAt || item.confirmedAt;
