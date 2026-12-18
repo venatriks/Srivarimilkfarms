@@ -4224,19 +4224,28 @@ export const AdminDashboard = () => {
                       {/* Payment Status & Toggle */}
                       <td className="py-4 px-4">
                         <div className="space-y-1">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-block ${ord.paymentStatus === 'Paid'
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                            : 'bg-amber-100 text-amber-900 border border-amber-300'
-                            }`}>
-                            {ord.paymentStatus || 'Unknown'}
-                          </span>
+                          {(() => {
+                            const notCollected = ord.status === 'Cancelled' && ord.paymentStatus === 'Pending';
+                            return (
+                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-block ${ord.paymentStatus === 'Paid'
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                : notCollected
+                                  ? 'bg-stone-100 text-stone-600 border border-stone-300'
+                                  : 'bg-amber-100 text-amber-900 border border-amber-300'
+                                }`}>
+                                {notCollected ? 'Not collected' : (ord.paymentStatus || 'Unknown')}
+                              </span>
+                            );
+                          })()}
                           <span className="text-[10px] text-stone-500 block">{ord.paymentMethod}</span>
-                          <button
-                            onClick={() => updateOneTimePaymentStatus(ord.id, ord.paymentStatus === 'Paid' ? 'Pending' : 'Paid')}
-                            className="text-[10px] text-blue-700 hover:underline font-bold block"
-                          >
-                            Mark as {ord.paymentStatus === 'Paid' ? 'Pending' : 'Paid'}
-                          </button>
+                          {ord.paymentMethod !== 'Razorpay' && ord.paymentStatus === 'Pending' && ord.status !== 'Cancelled' && (
+                            <button
+                              onClick={() => updateOneTimePaymentStatus(ord.id, 'Paid')}
+                              className="text-[10px] text-blue-700 hover:underline font-bold block"
+                            >
+                              Mark as Paid
+                            </button>
+                          )}
                         </div>
                       </td>
 
