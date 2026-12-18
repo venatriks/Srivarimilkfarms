@@ -78,11 +78,46 @@ const getNextRecurringDate = (startDate, frequency) => {
   return next.toISOString().slice(0, 10);
 };
 
+const INVOICE_VIEWS = [
+  ['invoices', 'Invoices'],
+  ['receipts', 'Payment receipts'],
+  ['older', 'Earlier orders']
+];
+
+function InvoicesAndReceipts() {
+  const [view, setView] = useState('invoices');
+  return (
+    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#0F3E2E]/10 shadow-md space-y-4">
+      <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#0F3E2E]">Invoices &amp; Receipts</h2>
+      <div className="flex flex-wrap gap-2" role="tablist">
+        {INVOICE_VIEWS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => setView(key)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border ${view === key
+              ? 'bg-[#0F3E2E] text-white border-[#0F3E2E]'
+              : 'bg-white text-[#0F3E2E] border-[#0F3E2E]/20 hover:bg-stone-50'
+              }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === 'invoices' && <InvoiceHistory embedded />}
+      {view === 'receipts' && <PaymentReceiptHistory embedded />}
+      {view === 'older' && <HistoricalInvoices embedded />}
+    </section>
+  );
+}
+
 export const CustomerDashboard = () => {
   const navigate = useNavigate();
   const [accountSection, setAccountSection] = useState(() => {
     const hash = window.location.hash.replace('#', '');
-    return ['orders', 'profile'].includes(hash) ? hash : 'subscriptions';
+    return ['orders', 'invoices', 'profile'].includes(hash) ? hash : 'subscriptions';
   });
 
   const {
@@ -405,6 +440,7 @@ export const CustomerDashboard = () => {
         {[
           ['subscriptions', 'My Subscriptions'],
           ['orders', 'My Orders'],
+          ['invoices', 'Invoices & Receipts'],
           ['profile', 'My Profile']
         ].map(([key, label]) => (
           <button
@@ -422,6 +458,7 @@ export const CustomerDashboard = () => {
         ))}
       </nav>
       {accountSection === 'orders' && <CustomerOrders key={'my-orders-' + user.id} />}
+      {accountSection === 'invoices' && <InvoicesAndReceipts key={'my-invoices-' + user.id} />}
       {accountSection === 'profile' && <CustomerProfile key={'my-profile-' + user.id} />}
       {accountSection === 'subscriptions' && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
@@ -951,9 +988,6 @@ export const CustomerDashboard = () => {
             userId={user.id}
             refreshKey={subscriptions.filter(s => s.status === 'Cancelled').length}
           />
-          <PaymentReceiptHistory key={'receipts-' + user.id} />
-          <HistoricalInvoices key={'orders-' + user.id} />
-          <InvoiceHistory key={user.id} />
 
           {/* Older order records, shown only when there are any */}
           {customerOrders.length > 0 && <div className="bg-white rounded-3xl p-6 border border-[#0F3E2E]/10 shadow-md space-y-4">

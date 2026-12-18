@@ -341,7 +341,7 @@ export function OrderConfirmation({
   );
 }
 
-export function InvoiceHistory({ admin = false }) {
+export function InvoiceHistory({ admin = false, embedded = false }) {
   const [invoices, setInvoices] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -369,18 +369,23 @@ export function InvoiceHistory({ admin = false }) {
     }
   }
 
+  useEffect(() => {
+    if (embedded) load(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded]);
+
   return (
-    <section className="bg-white rounded-3xl p-5 sm:p-6
+    <section className={embedded ? 'space-y-4' : `bg-white rounded-3xl p-5 sm:p-6
                         border border-[#0F3E2E]/10
-                        shadow-md space-y-4">
+                        shadow-md space-y-4`}>
 
       <div className="flex flex-wrap items-center
                       justify-between gap-3">
         <div>
-          <h3 className="font-serif-display text-xl
+          {!embedded && <h3 className="font-serif-display text-xl
                          font-bold text-[#0F3E2E]">
             {admin ? 'Customer Invoices' : 'My Invoices'}
-          </h3>
+          </h3>}
 
           <p className="text-xs text-stone-500 mt-1">
             One-time orders and completed subscription bills
@@ -491,7 +496,7 @@ export function InvoiceHistory({ admin = false }) {
 }
 
 
-export function PaymentReceiptHistory({ admin = false }) {
+export function PaymentReceiptHistory({ admin = false, embedded = false }) {
   const [invoices, setInvoices] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -536,18 +541,23 @@ export function PaymentReceiptHistory({ admin = false }) {
     }
   }
 
+  useEffect(() => {
+    if (embedded) load(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded]);
+
   return (
-    <section className="bg-white rounded-3xl p-5 sm:p-6
+    <section className={embedded ? 'space-y-4' : `bg-white rounded-3xl p-5 sm:p-6
                         border border-[#0F3E2E]/10
-                        shadow-md space-y-4">
+                        shadow-md space-y-4`}>
 
       <div className="flex flex-wrap items-center
                       justify-between gap-3">
         <div>
-          <h3 className="font-serif-display text-xl
+          {!embedded && <h3 className="font-serif-display text-xl
                          font-bold text-[#0F3E2E]">
             {admin ? 'Customer Payment Receipts' : 'My Payment Receipts'}
-          </h3>
+          </h3>}
 
           <p className="text-xs text-stone-500 mt-1">
             Verified prepaid subscription payments

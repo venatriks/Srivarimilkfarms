@@ -161,7 +161,7 @@ export const Navbar = () => {
                         className="flex items-center space-x-2.5 px-4 py-2 text-sm text-[#042B1B] font-medium hover:bg-emerald-50"
                       >
                         <User className="w-4 h-4 text-[#042B1B]" />
-                        <span>My Subscriptions</span>
+                        <span>My Dashboard</span>
                       </Link>
                     )}
 

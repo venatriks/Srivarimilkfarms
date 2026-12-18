@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   listHistoricalOrders,
   getOrderInvoice,
   getInvoicePDF
 } from '../lib/invoiceApi';
 
-export function HistoricalInvoices() {
+export function HistoricalInvoices({ embedded = false }) {
   const [orders, setOrders] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -31,6 +31,11 @@ export function HistoricalInvoices() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    if (embedded) load(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded]);
 
   async function openInvoice(order, download = false) {
     if (busy) return;
@@ -83,13 +88,13 @@ export function HistoricalInvoices() {
     'text-emerald-800 text-xs font-semibold disabled:opacity-50';
 
   return (
-    <section className="bg-white rounded-2xl border p-5 my-5">
-      <h3 className="text-lg font-bold text-emerald-950">
+    <section className={embedded ? '' : 'bg-white rounded-2xl border p-5 my-5'}>
+      {!embedded && <h3 className="text-lg font-bold text-emerald-950">
         Previous Order Invoices
-      </h3>
+      </h3>}
 
       <p className="text-sm text-stone-500 my-2">
-        View or download invoices for your previous eligible orders.
+        {embedded ? 'Get an invoice for any of your earlier orders.' : 'View or download invoices for your previous eligible orders.'}
       </p>
 
       <button
