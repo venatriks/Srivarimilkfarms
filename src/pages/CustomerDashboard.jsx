@@ -482,6 +482,11 @@ export const CustomerDashboard = () => {
                       <h3 className="font-serif-display text-xl font-bold text-[#0F3E2E] mt-1">
                         {productName}
                       </h3>
+                      {subscription.subscriptionNumber && (
+                        <p className="text-xs font-semibold text-stone-500">
+                          {subscription.subscriptionNumber}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">

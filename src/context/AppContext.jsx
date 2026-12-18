@@ -85,6 +85,8 @@ const mapSubscription = ({
   return {
     id: subscription.id,
 
+    subscriptionNumber: subscription.subscription_number || null,
+
     userId: subscription.user_id,
 
     customerName:

@@ -1594,10 +1594,19 @@ export const AdminDashboard = () => {
                       {deliveryProductName(item)} ({item.quantity})
                       {(() => {
                         const plan = subscriptions.find(s => s.id === item.subscriptionId);
-                        return plan?.packSize != null && (
-                          <span className="block text-[10px] font-medium text-stone-500">
-                            Packs: {packLabel(plan.productId, plan.packSize)} × {plan.packCount}
-                          </span>
+                        return (
+                          <>
+                            {plan?.subscriptionNumber && (
+                              <span className="block text-[10px] font-semibold text-stone-500">
+                                {plan.subscriptionNumber}
+                              </span>
+                            )}
+                            {plan?.packSize != null && (
+                              <span className="block text-[10px] font-medium text-stone-500">
+                                Packs: {packLabel(plan.productId, plan.packSize)} × {plan.packCount}
+                              </span>
+                            )}
+                          </>
                         );
                       })()}
                     </td>
@@ -1955,6 +1964,7 @@ export const AdminDashboard = () => {
                         <td className="px-4 py-4 align-top">
                           <div className="font-semibold text-stone-800">{subscription.productName || 'Milk Product'}</div>
                           <div className="text-xs text-stone-500">{subscription.productId}</div>
+                          {subscription.subscriptionNumber && <div className="text-xs font-semibold text-stone-600">{subscription.subscriptionNumber}</div>}
                         </td>
                         <td className="px-4 py-4 align-top font-semibold">
                           {subscription.quantity} {subscription.unit || 'Liter'}
