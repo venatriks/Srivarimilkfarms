@@ -7,6 +7,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { LabReportModal } from './components/LabReportModal';
 import { Toast } from './components/Toast';
+import { IntroSplash } from './components/IntroSplash';
 
 // Load page components only when their routes are visited
 const Home = lazy(() => import('./pages/Home').then(module => ({ default: module.Home })));
@@ -38,6 +39,7 @@ export function App() {
     <Router>
       <AppProvider>
         <ScrollToTop />
+        <IntroSplash />
 
         <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1C2B23] font-sans antialiased selection:bg-[#D4AF37] selection:text-[#0F3E2E] w-full overflow-x-hidden">
 

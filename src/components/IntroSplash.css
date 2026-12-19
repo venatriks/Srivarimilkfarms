@@ -1,0 +1,171 @@
+/* Srivari Milk Farms – opening title intro (IntroSplash.jsx) */
+.srv-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at center, #0B422B 0%, #042B1B 55%, #021B11 100%);
+  color: #FBF9F3;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.srv-intro--leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.srv-intro__glow {
+  position: absolute;
+  width: 70vmin;
+  height: 70vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(223, 179, 63, 0.18) 0%, rgba(223, 179, 63, 0) 70%);
+  animation: srvIntroGlow 2.8s ease-in-out both;
+  pointer-events: none;
+}
+
+.srv-intro__logo {
+  position: relative;
+  width: clamp(140px, 36vw, 200px);
+  height: clamp(140px, 36vw, 200px);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #DFB33F;
+  background: #042B1B;
+  box-shadow: 0 0 0 8px rgba(223, 179, 63, 0.08), 0 0 60px rgba(223, 179, 63, 0.4);
+  animation: srvIntroLogo 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.srv-intro__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.srv-intro__title {
+  position: relative;
+  margin: 1.5rem 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.1rem, 7.5vw, 4.5rem);
+  line-height: 1.12;
+  text-align: center;
+  perspective: 600px;
+}
+
+.srv-intro__word {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 0.16em;
+}
+
+.srv-intro__char {
+  display: inline-block;
+  background: linear-gradient(135deg, #F3D779 0%, #DFB33F 50%, #B3871C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  opacity: 0;
+  transform: translateY(0.6em) rotateX(-70deg);
+  filter: blur(6px);
+  animation: srvIntroChar 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.srv-intro__line {
+  position: relative;
+  width: 0;
+  height: 2px;
+  margin-top: 1rem;
+  background: linear-gradient(90deg, rgba(223, 179, 63, 0), #DFB33F, rgba(223, 179, 63, 0));
+  animation: srvIntroLine 0.6s ease-out 1.5s forwards;
+}
+
+.srv-intro__tagline {
+  position: relative;
+  margin: 0.9rem 0 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(0.7rem, 2.6vw, 0.85rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(251, 249, 243, 0.85);
+  opacity: 0;
+  animation: srvIntroFadeUp 0.6s ease-out 1.8s forwards;
+}
+
+.srv-intro__skip {
+  position: absolute;
+  bottom: 1.75rem;
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 243, 0.4);
+  opacity: 0;
+  animation: srvIntroFadeUp 0.6s ease-out 0.9s forwards;
+}
+
+@keyframes srvIntroLogo {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes srvIntroChar {
+  0% { opacity: 0; transform: translateY(0.6em) rotateX(-70deg); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0) rotateX(0); filter: blur(0); }
+}
+
+@keyframes srvIntroLine {
+  0% { width: 0; }
+  100% { width: min(240px, 60vw); }
+}
+
+@keyframes srvIntroFadeUp {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes srvIntroGlow {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.8; transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srv-intro,
+  .srv-intro__glow,
+  .srv-intro__logo,
+  .srv-intro__char,
+  .srv-intro__line,
+  .srv-intro__tagline,
+  .srv-intro__skip {
+    animation: none !important;
+    transition: opacity 0.3s ease !important;
+  }
+  .srv-intro__char,
+  .srv-intro__tagline,
+  .srv-intro__skip {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .srv-intro__line {
+    width: min(240px, 60vw);
+  }
+  .srv-intro--leaving {
+    transform: none;
+  }
+}
