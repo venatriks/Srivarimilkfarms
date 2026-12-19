@@ -158,7 +158,7 @@ export const AdminDashboard = () => {
     distributionList, fetchDeliveries, updateDistributionStatus, updateDeliveryAgent,
     dbUsers, addDbUser, updateDbUser, deleteDbUser,
     orders,
-    subscriptions, fetchSubscriptions, fetchOneTimeOrders,
+    subscriptions, fetchSubscriptions,
     contactQueries, updateContactQueryStatus, deleteContactQuery,
     employees, addEmployee, updateEmployee, deleteEmployee,
     oneTimeOrders, updateOneTimeOrderStatus, updateOneTimePaymentStatus,
@@ -549,8 +549,6 @@ export const AdminDashboard = () => {
 
   const [showDeletedSubscriptions, setShowDeletedSubscriptions] = useState(false);
   const [deletingSubscriptionId, setDeletingSubscriptionId] = useState(null);
-  const [deletingOrders, setDeletingOrders] = useState(false);
-  const [showDeletedOrders, setShowDeletedOrders] = useState(false);
   const deletedSubscriptionCount = subscriptions.filter(s => s.adminRemovedAt).length;
   const listedSubscriptions = subscriptions.filter(
     s => showDeletedSubscriptions || !s.adminRemovedAt
@@ -1184,40 +1182,7 @@ export const AdminDashboard = () => {
     return matchesCategory && matchesSearch;
   });
 
-  const deletedOrderCount = (oneTimeOrders || []).filter(o => o.adminRemovedAt).length;
-  const deletableOrders = (oneTimeOrders || []).filter(
-    o => o.status === 'Cancelled' && o.paymentStatus !== 'Paid' && !o.adminRemovedAt
-  );
-
-  // Takes cancelled orders off the list. Their invoice and payment records are kept.
-  const handleDeleteCancelledOrders = async (ordersToDelete) => {
-    if (deletingOrders || ordersToDelete.length === 0) return;
-
-    const label = ordersToDelete.length === 1
-      ? ordersToDelete[0].orderNumber
-      : `all ${ordersToDelete.length} cancelled orders`;
-    if (!window.confirm(
-      `Delete ${label} from the admin list?\n\n• Invoice and payment records are kept.\n• You can see deleted orders again with "Show deleted".`
-    )) return;
-
-    setDeletingOrders(true);
-    try {
-      const { error } = await supabase.rpc('smf_admin_remove_cancelled_orders', {
-        p_order_ids: ordersToDelete.map(o => o.id)
-      });
-      if (error) throw error;
-      showToast(ordersToDelete.length === 1 ? `${label} deleted from the list.` : 'Cancelled orders deleted from the list.', 'success');
-      await fetchOneTimeOrders();
-    } catch (error) {
-      console.error('Order deletion failed:', error);
-      showToast(error.message || 'Unable to delete the order.', 'error');
-    } finally {
-      setDeletingOrders(false);
-    }
-  };
-
   const filteredOneTimeOrders = (oneTimeOrders || []).filter(o => {
-    if (o.adminRemovedAt && !showDeletedOrders) return false;
     const matchesStatus = oneTimeStatusFilter === 'All' || o.status === oneTimeStatusFilter;
     const matchesPayment = oneTimePaymentFilter === 'All' || o.paymentStatus === oneTimePaymentFilter;
     const itemsText = (o.items || []).map(i => i.name).join(' ');
@@ -1527,7 +1492,7 @@ export const AdminDashboard = () => {
               }`}
           >
             <ShoppingBag className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
-            <span className="truncate">One-Time Orders ({(oneTimeOrders || []).length - deletedOrderCount})</span>
+            <span className="truncate">One-Time Orders ({oneTimeOrders ? oneTimeOrders.length : 0})</span>
           </button>
 
           <button
@@ -4175,7 +4140,7 @@ export const AdminDashboard = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-stone-200 space-y-1">
               <span className="text-stone-500 font-medium">Total One-Time Orders</span>
-              <p className="font-serif-display text-2xl font-bold text-[#042B1B]">{(oneTimeOrders || []).length - deletedOrderCount}</p>
+              <p className="font-serif-display text-2xl font-bold text-[#042B1B]">{oneTimeOrders ? oneTimeOrders.length : 0}</p>
             </div>
             {(() => {
               const paidOrders = (oneTimeOrders || []).filter(
@@ -4229,32 +4194,6 @@ export const AdminDashboard = () => {
               </p>
             </div>
           </div>
-
-          {(deletableOrders.length > 0 || deletedOrderCount > 0) && (
-            <div className="flex flex-wrap items-center justify-end gap-4 text-xs">
-              {deletedOrderCount > 0 && (
-                <label className="flex items-center gap-2 font-semibold text-stone-600">
-                  <input
-                    type="checkbox"
-                    checked={showDeletedOrders}
-                    onChange={e => setShowDeletedOrders(e.target.checked)}
-                  />
-                  Show deleted ({deletedOrderCount})
-                </label>
-              )}
-              {deletableOrders.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCancelledOrders(deletableOrders)}
-                  disabled={deletingOrders}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-red-200 text-red-700 font-bold hover:bg-red-50 disabled:opacity-50"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  {deletingOrders ? 'Deleting...' : `Delete all cancelled (${deletableOrders.length})`}
-                </button>
-              )}
-            </div>
-          )}
 
           {/* Orders Data Table */}
           <div className="overflow-x-auto touch-pan-x">
@@ -4466,19 +4405,6 @@ export const AdminDashboard = () => {
                           <Eye className="w-3.5 h-3.5 text-[#DFB33F]" />
                           <span>View</span>
                         </button>
-                        {ord.adminRemovedAt ? (
-                          <span className="block mt-2 text-[10px] font-semibold text-stone-500">Deleted</span>
-                        ) : deletableOrders.includes(ord) && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCancelledOrders([ord])}
-                            disabled={deletingOrders}
-                            className="mt-2 px-2 py-1.5 rounded-xl border border-red-200 text-red-700 hover:bg-red-50 font-bold text-xs inline-flex items-center space-x-1 disabled:opacity-50"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Delete</span>
-                          </button>
-                        )}
                       </td>
 
                     </tr>
