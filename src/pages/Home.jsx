@@ -479,15 +479,8 @@ export const Home = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
           {[
-            {
-              name: "Ms. Anjana Sree",
-              role: "Assistant Professor",
-              location: "Rayadurgam",
-              comment: "Switching to Srivari's A2 milk was the best decision for my toddlers. The milk has a rich, sweet creaminess and zero digestive issues compared to store packets. The 5 AM glass bottle delivery is incredibly punctual!",
-              avatar: `${import.meta.env.BASE_URL}images/testimonials/Anjana_PIC.webp`
-            },
             {
               name: "Sri Ram Sai Deepak",
               role: "Software Engineer",
