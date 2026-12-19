@@ -1230,6 +1230,7 @@ export const AppProvider = ({ children }) => {
             id: order.id,
             packs: orderPacks[order.id] || [],
             orderNumber: order.order_number || order.id,
+            adminRemovedAt: order.admin_removed_at || null,
             customerName:
               order.customer_name,
             customerEmail:
@@ -4832,6 +4833,7 @@ export const AppProvider = ({ children }) => {
         deleteSubscription,
         updateSubscriptionQty,
         fetchSubscriptions,
+        fetchOneTimeOrders,
 
         /*
          * Orders
