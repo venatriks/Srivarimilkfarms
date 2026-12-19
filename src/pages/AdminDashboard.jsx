@@ -158,7 +158,7 @@ export const AdminDashboard = () => {
     distributionList, fetchDeliveries, updateDistributionStatus, updateDeliveryAgent,
     dbUsers, addDbUser, updateDbUser, deleteDbUser,
     orders,
-    subscriptions,
+    subscriptions, fetchSubscriptions,
     contactQueries, updateContactQueryStatus, deleteContactQuery,
     employees, addEmployee, updateEmployee, deleteEmployee,
     oneTimeOrders, updateOneTimeOrderStatus, updateOneTimePaymentStatus,
@@ -546,6 +546,60 @@ export const AdminDashboard = () => {
     }
   };
 
+
+  const [showDeletedSubscriptions, setShowDeletedSubscriptions] = useState(false);
+  const [deletingSubscriptionId, setDeletingSubscriptionId] = useState(null);
+  const deletedSubscriptionCount = subscriptions.filter(s => s.adminRemovedAt).length;
+  const listedSubscriptions = subscriptions.filter(
+    s => showDeletedSubscriptions || !s.adminRemovedAt
+  );
+
+  // Takes the subscription off the list and stops it. Linked deliveries, invoices and payments are kept.
+  const handleDeleteSubscription = async (subscription) => {
+    if (!subscription?.id || deletingSubscriptionId) return;
+    setDeletingSubscriptionId(subscription.id);
+
+    try {
+      const { data: effect, error: previewError } = await supabase.rpc(
+        'smf_admin_remove_subscription',
+        { p_subscription_id: subscription.id, p_confirm: false }
+      );
+      if (previewError) throw previewError;
+
+      const label = effect.subscription_number || 'this subscription';
+      const notes = [
+        effect.will_cancel &&
+          '• The subscription will be cancelled and deliveries will stop. This cannot be undone.',
+        effect.will_cancel && effect.pending_deliveries > 0 &&
+          `• ${effect.pending_deliveries} pending delivery(s) exist. Upcoming ones will be cancelled.`,
+        effect.refund_paise > 0 &&
+          `• ₹${(effect.refund_paise / 100).toFixed(2)} of unused prepaid amount will appear in Refunds to Process.`,
+        effect.unbilled_deliveries > 0 &&
+          `• ${effect.unbilled_deliveries} delivered day(s) have NOT been billed. A cancelled plan is not billed automatically, so collect this amount yourself.`,
+        '• Past deliveries, invoices and payments are kept.'
+      ].filter(Boolean);
+
+      const confirmed = window.confirm(
+        `Delete ${label} for ${subscription.customerName || 'this customer'}?\n\n${notes.join('\n')}`
+      );
+      if (!confirmed) return;
+
+      const { data, error } = await supabase.rpc(
+        'smf_admin_remove_subscription',
+        { p_subscription_id: subscription.id, p_confirm: true }
+      );
+      if (error) throw error;
+      if (data?.removed !== true) throw new Error('Deletion could not be confirmed.');
+
+      showToast(`${label} deleted from the list.`, 'success');
+      await fetchSubscriptions();
+    } catch (error) {
+      console.error('Subscription deletion failed:', error);
+      showToast(error.message || 'Unable to delete subscription.', 'error');
+    } finally {
+      setDeletingSubscriptionId(null);
+    }
+  };
 
   const handleApproveSubscription = async (subscription) => {
     if (!subscription?.id || approvingSubscriptionId || subscription.billingType !== 'postpaid') return;
@@ -1388,7 +1442,7 @@ export const AdminDashboard = () => {
               }`}
           >
             <Milk className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
-            <span className="truncate">Daily Subscriptions ({subscriptions.length})</span>
+            <span className="truncate">Daily Subscriptions ({subscriptions.length - deletedSubscriptionCount})</span>
           </button>
 
           <button type="button" onClick={() => { setActiveTab('subscription-approvals'); approvalQueues.refresh(); }}
@@ -1931,12 +1985,24 @@ export const AdminDashboard = () => {
               <h3 className="font-serif-display text-xl font-bold text-[#042B1B]">Daily Milk Subscriptions</h3>
               <p className="text-xs text-stone-500 mt-1">Live subscriptions loaded from Supabase • customer and product details are joined from their related tables.</p>
             </div>
-            <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold">
-              {subscriptions.length} Total Subscription{subscriptions.length === 1 ? '' : 's'}
+            <div className="flex flex-wrap items-center gap-3">
+              {deletedSubscriptionCount > 0 && (
+                <label className="flex items-center gap-2 text-xs font-semibold text-stone-600">
+                  <input
+                    type="checkbox"
+                    checked={showDeletedSubscriptions}
+                    onChange={e => setShowDeletedSubscriptions(e.target.checked)}
+                  />
+                  Show deleted ({deletedSubscriptionCount})
+                </label>
+              )}
+              <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold">
+                {listedSubscriptions.length} Total Subscription{listedSubscriptions.length === 1 ? '' : 's'}
+              </div>
             </div>
           </div>
 
-          {subscriptions.length === 0 ? (
+          {listedSubscriptions.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 p-10 text-center">
               <Milk className="w-10 h-10 mx-auto text-stone-300 mb-3" />
               <p className="font-semibold text-stone-700">No milk subscriptions found.</p>
@@ -1956,10 +2022,11 @@ export const AdminDashboard = () => {
                     <th className="px-4 py-3 text-left font-bold">₹/Day</th>
                     <th className="px-4 py-3 text-left font-bold">Status</th>
                     <th className="px-4 py-3 text-left font-bold">Approval</th>
+                    <th className="px-4 py-3 text-left font-bold">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {subscriptions
+                  {listedSubscriptions
                     .filter(subscription => {
                       const frequency = String(subscription.frequency || '').toLowerCase();
 
@@ -2038,6 +2105,21 @@ export const AdminDashboard = () => {
                                 </button>
                               )}
                           </div>
+                        </td>
+                        <td className="px-4 py-4 align-top">
+                          {subscription.adminRemovedAt ? (
+                            <span className="text-xs font-semibold text-stone-500">Deleted</span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSubscription(subscription)}
+                              disabled={deletingSubscriptionId !== null}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-red-200 text-red-700 text-xs font-bold hover:bg-red-50 disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              {deletingSubscriptionId === subscription.id ? 'Deleting...' : 'Delete'}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}

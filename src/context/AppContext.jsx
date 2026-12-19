@@ -86,6 +86,7 @@ const mapSubscription = ({
     id: subscription.id,
 
     subscriptionNumber: subscription.subscription_number || null,
+    adminRemovedAt: subscription.admin_removed_at || null,
 
     userId: subscription.user_id,
 
