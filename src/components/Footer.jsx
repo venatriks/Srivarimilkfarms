@@ -50,7 +50,7 @@ export const Footer = () => {
           <div className="flex items-center space-x-3 bg-white/5 p-3.5 sm:p-4 rounded-2xl border border-white/10 backdrop-blur-sm">
             <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8 text-[#DFB33F] shrink-0" />
             <div>
-              <h5 className="text-xs font-bold text-white uppercase tracking-wider">5:30 AM Delivery</h5>
+              <h5 className="text-xs font-bold text-white uppercase tracking-wider">6:30 AM Delivery</h5>
               <p className="text-[11px] text-emerald-200">Fresh morning door dispatch</p>
             </div>
           </div>

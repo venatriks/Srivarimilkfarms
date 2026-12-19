@@ -40,7 +40,7 @@ export const Navbar = () => {
       {/* Top Banner announcement */}
       <div className="bg-[#042B1B] text-white text-[11px] sm:text-xs py-1.5 px-2 sm:px-4 text-center font-medium tracking-wide sm:tracking-wider flex items-center justify-center space-x-1.5 sm:space-x-2 border-b border-[#DFB33F]/30">
         <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#DFB33F] animate-pulse shrink-0" />
-        <span className="truncate sm:whitespace-normal">Fresh Morning Delivery: Glass bottles dispatched at 5:30 AM!</span>
+        <span className="truncate sm:whitespace-normal">Fresh Morning Delivery: Glass bottles at your door from 6:30 AM!</span>
         <span className="hidden sm:inline text-[#DFB33F]">• Pure A2 Desi Cow Milk</span>
       </div>
 

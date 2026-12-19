@@ -296,7 +296,7 @@ const AuthForm = ({ role }) => {
           </h2>
 
           <p className="text-xs text-emerald-200 mt-1">
-            Access your 5 AM milk subscription & delivery management
+            Access your morning milk subscription & delivery management
           </p>
 
         </div>

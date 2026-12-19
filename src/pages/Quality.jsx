@@ -39,8 +39,8 @@ export const Quality = () => {
     },
     {
       num: "05",
-      title: "5 AM Morning Doorstep Delivery",
-      desc: "Dispatched in refrigerated vehicles at 4:30 AM and placed inside insulated doorstep boxes before sunrise for your morning tea.",
+      title: "6:30 AM Morning Doorstep Delivery",
+      desc: "Dispatched in refrigerated vehicles early each morning and placed inside insulated doorstep boxes in time for your morning tea.",
       icon: Truck,
       highlight: "Punctual Morning Dispatch"
     }

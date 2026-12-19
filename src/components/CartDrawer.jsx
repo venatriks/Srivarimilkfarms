@@ -60,7 +60,7 @@ export const CartDrawer = () => {
               </div>
               <div>
                 <h2 className="font-serif-display text-lg sm:text-xl font-bold">Your Farm Basket</h2>
-                <p className="text-[11px] sm:text-xs text-emerald-200">Fresh morning delivery at 5:30 AM</p>
+                <p className="text-[11px] sm:text-xs text-emerald-200">Fresh morning delivery from 6:30 AM</p>
               </div>
             </div>
             <button
@@ -183,7 +183,7 @@ export const CartDrawer = () => {
                 <div>
                   <h5 className="text-xs font-bold text-[#042B1B]">Eco Glass Bottle Recycling</h5>
                   <p className="text-[11px] text-stone-600 mt-0.5">
-                    Return empty glass bottles to our 5 AM delivery runner to earn ₹5 cashback per bottle in your Srivari Wallet!
+                    Return empty glass bottles to our morning delivery runner to earn ₹5 cashback per bottle in your Srivari Wallet!
                   </p>
                 </div>
               </div>
@@ -199,7 +199,7 @@ export const CartDrawer = () => {
                   <span className="font-semibold text-stone-900">₹{Number(cartTotal).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-stone-600">
-                  <span>5 AM Morning Door Delivery</span>
+                  <span>Morning Door Delivery</span>
                   <span className="font-semibold text-emerald-700">FREE</span>
                 </div>
                 <div className="flex justify-between text-stone-600">

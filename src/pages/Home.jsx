@@ -76,7 +76,7 @@ export const Home = () => {
 
             {/* Subheading */}
             <p className="text-sm sm:text-base lg:text-lg text-emerald-100/90 leading-relaxed font-normal">
-              Directly dispatched from our free-range cows within 12 hours of milking. 100% untouched by hand, cold-chain chilled at 3.8°C, and delivered in tamper-proof glass bottles by 5:30 AM every morning.
+              Directly dispatched from our free-range cows within 12 hours of milking. 100% untouched by hand, cold-chain chilled at 3.8°C, and delivered in tamper-proof glass bottles from 6:30 AM every morning.
             </p>
 
             {/* Action Buttons */}
@@ -152,7 +152,7 @@ export const Home = () => {
             <div className="w-12 h-12 rounded-2xl bg-[#0F3E2E]/10 text-[#0F3E2E] flex items-center justify-center mb-4 group-hover:bg-[#0F3E2E] group-hover:text-[#D4AF37] transition-colors">
               <Truck className="w-6 h-6" />
             </div>
-            <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E] mb-2">5 AM Doorstep Delivery</h3>
+            <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E] mb-2">6:30 AM Doorstep Delivery</h3>
             <p className="text-xs text-stone-600 leading-relaxed">
               Bottled in sterilized eco glass containers and delivered in insulated boxes right before your morning cup of tea or coffee.
             </p>
@@ -364,7 +364,7 @@ export const Home = () => {
                   <div className="text-3xl sm:text-4xl font-bold font-serif-display text-[#0F3E2E] mt-1">
                     {calculatedDailyLiters} <span className="text-lg sm:text-xl font-sans text-[#D4AF37]">Liters / Day</span>
                   </div>
-                  <span className="text-[11px] text-emerald-800 font-semibold">Glass Bottle Dispatch at 5:30 AM</span>
+                  <span className="text-[11px] text-emerald-800 font-semibold">Glass Bottle Delivery from 6:30 AM</span>
                 </div>
 
                 <div className="pt-3 border-t border-stone-200">
@@ -541,7 +541,7 @@ export const Home = () => {
               Start Your Healthy Morning Ritual Today
             </span>
             <h2 className="font-serif-display text-2xl sm:text-4xl md:text-5xl font-bold text-white">
-              Try Fresh Farm A2 Milk Tomorrow Morning at 5:30 AM
+              Try Fresh Farm A2 Milk Tomorrow Morning from 6:30 AM
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
               No long commitments required. Order a 3-day trial pack or start a flexible daily subscription with doorstep bottle delivery.

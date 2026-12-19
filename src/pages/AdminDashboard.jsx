@@ -1273,7 +1273,7 @@ export const AdminDashboard = () => {
   };
 
   const handlePrint = () => {
-    showToast("Opening Browser Print Dialog for 5:30 AM Delivery Roster...", "info");
+    showToast("Opening Browser Print Dialog for 6:30 AM Delivery Roster...", "info");
     setTimeout(() => {
       window.print();
     }, 400);
@@ -1341,7 +1341,7 @@ export const AdminDashboard = () => {
             Srivari Milk Farms Control Portal
           </h1>
           <p className="text-xs text-emerald-200">
-            Persistent Database Management System • Customer Accounts, Admins, Inventory & 5:30 AM Delivery Roster
+            Persistent Database Management System • Customer Accounts, Admins, Inventory & 6:30 AM Delivery Roster
           </p>
         </div>
 
@@ -1359,7 +1359,7 @@ export const AdminDashboard = () => {
             className="px-5 py-2.5 bg-[#DFB33F] text-[#042B1B] rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-amber-400 transition-all flex items-center space-x-2 shadow-lg border border-amber-300"
           >
             <Printer className="w-4 h-4" />
-            <span>Print 5 AM Sheet</span>
+            <span>Print 6:30 AM Sheet</span>
           </button>
         </div>
       </div>
@@ -1431,7 +1431,7 @@ export const AdminDashboard = () => {
               }`}
           >
             <Truck className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
-            <span className="truncate">5 AM Roster</span>
+            <span className="truncate">6:30 AM Roster</span>
           </button>
 
           <button
@@ -1616,7 +1616,7 @@ export const AdminDashboard = () => {
               <h3 className="font-serif-display text-xl font-bold text-[#042B1B]">
                 Morning Doorstep Delivery Roster
               </h3>
-              <p className="text-xs text-stone-500">Live delivery status for 5:00 AM - 7:00 AM dispatch runners</p>
+              <p className="text-xs text-stone-500">Live delivery status for 6:30 AM - 8:30 AM dispatch runners</p>
             </div>
 
             <div className="flex items-center space-x-3 w-full sm:w-auto">
@@ -3653,7 +3653,7 @@ export const AdminDashboard = () => {
                   <img src={`${import.meta.env.BASE_URL}images/logo_Main.webp`} alt="Srivari Logo" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="font-serif-display text-xl font-bold">5:30 AM Dispatch Manifest Preview</h3>
+                  <h3 className="font-serif-display text-xl font-bold">6:30 AM Dispatch Manifest Preview</h3>
                   <p className="text-xs text-emerald-200">Official Daily Delivery Roster Sheet for Delivery Boys</p>
                 </div>
               </div>
@@ -3716,7 +3716,7 @@ export const AdminDashboard = () => {
 
                 <div className="text-right text-xs">
                   <div className="inline-block px-3 py-1 bg-[#042B1B] text-white font-bold rounded uppercase tracking-wider mb-1">
-                    5:30 AM Delivery Roster
+                    6:30 AM Delivery Roster
                   </div>
                   <p className="font-bold text-stone-800">Date: {dispatchDate}</p>
                   <p className="text-stone-600">Agent Assignment: Per Delivery</p>

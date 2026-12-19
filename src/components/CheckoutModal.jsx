@@ -1230,7 +1230,7 @@ export const CheckoutModal = () => {
 
             <Sparkles className="w-4 h-4" />
 
-            <span>5 AM Morning Fresh Dispatch</span>
+            <span>Fresh Morning Delivery from 6:30 AM</span>
 
           </div>
 

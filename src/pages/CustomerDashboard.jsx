@@ -408,7 +408,7 @@ export const CustomerDashboard = () => {
 
   const handleInstructionsSubmit = (event) => {
     event.preventDefault();
-    showToast('Delivery instructions updated for your 5 AM runner.');
+    showToast('Delivery instructions updated for your morning delivery runner.');
   };
 
   if (!user) {
@@ -472,7 +472,7 @@ export const CustomerDashboard = () => {
             </h2>
 
             <span className="text-xs text-stone-500 font-medium">
-              Next Dispatch: Tomorrow, 5:30 AM
+              Next Delivery: Tomorrow, from 6:30 AM
             </span>
           </div>
 
@@ -903,7 +903,7 @@ export const CustomerDashboard = () => {
 
                       <p className="font-bold text-[#0F3E2E] text-sm">
                         {subscription.deliverySlot ||
-                          '5:30 AM - 6:30 AM'}
+                          '6:30 AM - 7:30 AM'}
                       </p>
 
                       <p className="text-[10px] text-emerald-700">
@@ -1009,7 +1009,7 @@ export const CustomerDashboard = () => {
 
                       <span className="text-stone-500 text-[11px] block">
                         {formatDate(order.createdAt || order.date)} •{' '}
-                        {order.deliverySlot || '5:30 AM - 6:30 AM'}
+                        {order.deliverySlot || '6:30 AM - 7:30 AM'}
                       </span>
                     </div>
 
@@ -1070,7 +1070,7 @@ export const CustomerDashboard = () => {
           <div className="bg-white p-6 rounded-3xl border border-[#0F3E2E]/10 shadow-md space-y-4">
             <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E] flex items-center space-x-2">
               <Clock className="w-5 h-5 text-[#D4AF37]" />
-              <span>5 AM Delivery Note</span>
+              <span>Morning Delivery Note</span>
             </h3>
 
             <form onSubmit={handleInstructionsSubmit} className="space-y-3">
