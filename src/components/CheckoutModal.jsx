@@ -202,7 +202,7 @@ export const CheckoutModal = () => {
 
   const [paymentMethod, setPaymentMethod] = useState('upi');
 
-  const [deliverySlot, setDeliverySlot] = useState('5:30 AM - 6:30 AM');
+  const [deliverySlot, setDeliverySlot] = useState('6:30 AM - 7:30 AM');
 
   const [subscriptionStartDate, setSubscriptionStartDate] = useState('');
 
@@ -1573,25 +1573,17 @@ export const CheckoutModal = () => {
 
                 >
 
-                  <option value="5:00 AM - 6:00 AM">
-
-                    5:00 AM - 6:00 AM (Early Rise)
-
-                  </option>
-
-
-
-                  <option value="5:30 AM - 6:30 AM">
-
-                    5:30 AM - 6:30 AM (Standard)
-
-                  </option>
-
-
-
                   <option value="6:30 AM - 7:30 AM">
 
-                    6:30 AM - 7:30 AM (Morning)
+                    6:30 AM - 7:30 AM (Standard)
+
+                  </option>
+
+
+
+                  <option value="7:30 AM - 8:30 AM">
+
+                    7:30 AM - 8:30 AM (Morning)
 
                   </option>
 

@@ -17,7 +17,7 @@ const AppContext = createContext(null);
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
-const DEFAULT_DELIVERY_SLOT = '5:30 AM - 6:30 AM';
+const DEFAULT_DELIVERY_SLOT = '6:30 AM - 7:30 AM';
 
 const generateUuid = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {

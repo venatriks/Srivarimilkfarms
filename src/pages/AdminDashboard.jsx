@@ -3740,7 +3740,7 @@ export const AdminDashboard = () => {
                 </div>
                 <div>
                   <span className="text-stone-500 block text-[10px] uppercase font-bold">Default Delivery Window</span>
-                  <span className="font-bold text-base text-[#042B1B]">5:30 AM - 6:30 AM</span>
+                  <span className="font-bold text-base text-[#042B1B]">6:30 AM - 7:30 AM</span>
                 </div>
               </div>
 
