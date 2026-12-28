@@ -4419,7 +4419,7 @@ export const AdminDashboard = () => {
                             </button>
                           )}
                           {user?.role === 'admin' && ord.paymentMethod === 'Razorpay' &&
-                            ord.paymentStatus === 'Paid' && ord.status !== 'Cancelled' && (
+                            ord.paymentStatus === 'Paid' && !['Cancelled', 'Delivered'].includes(ord.status) && (
                             <RecordRazorpayRefund
                               orderId={ord.id}
                               orderNumber={ord.orderNumber || ord.id}
