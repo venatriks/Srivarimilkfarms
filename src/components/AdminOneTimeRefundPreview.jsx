@@ -15,8 +15,10 @@ const money = value =>
     }).format(value / 100)
     : 'Unavailable';
 
-export default function AdminOneTimeRefundPreview({ orderId, productId, refundId, settlementOnly = false, onChanged, localMock = false }) {
-  const [selectedQuantity, setSelectedQuantity] = useState('1');
+export default function AdminOneTimeRefundPreview({ orderId, productId, refundId, settlementOnly = false, onChanged, localMock = false, defaultQuantity }) {
+  const [selectedQuantity, setSelectedQuantity] = useState(
+    validQuantity(defaultQuantity) ? String(Number(defaultQuantity)) : '1'
+  );
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -198,7 +200,7 @@ export default function AdminOneTimeRefundPreview({ orderId, productId, refundId
 
   return (
     <div className="mt-1 text-xs">
-      <label className="block">Quantity to cancel
+      <label className="block">Quantity to cancel (litres or kg, not packs)
         <input type="number" min="0.001" step="0.001" value={selectedQuantity} disabled={busy}
           onChange={e => { setSelectedQuantity(e.target.value); setResult(null); setCustomerConfirmed(false); setOutcome(''); setError(''); }}
           className="block w-24 rounded border p-1" />
