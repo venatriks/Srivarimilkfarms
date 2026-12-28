@@ -202,7 +202,7 @@ export const CheckoutModal = () => {
 
   const [paymentMethod, setPaymentMethod] = useState('upi');
 
-  const [deliverySlot, setDeliverySlot] = useState('6:30 AM - 7:30 AM');
+  const [deliverySlot, setDeliverySlot] = useState('6:30 AM - 8:30 AM');
 
   const [subscriptionStartDate, setSubscriptionStartDate] = useState('');
 
@@ -1159,7 +1159,7 @@ export const CheckoutModal = () => {
 
         showToast(
 
-          `${createdOrder.order_number || createdOrder.id || 'Order'} confirmed successfully! Your order will be prepared for morning delivery.`,
+          `${createdOrder.order_number || createdOrder.id || 'Order'} confirmed successfully! Your order will be delivered in your chosen slot.`,
 
           'success'
 
@@ -1230,7 +1230,7 @@ export const CheckoutModal = () => {
 
             <Sparkles className="w-4 h-4" />
 
-            <span>Fresh Morning Delivery from 6:30 AM</span>
+            <span>Fresh Delivery: Morning 6:30 AM or Evening 6:30 PM</span>
 
           </div>
 
@@ -1290,7 +1290,7 @@ export const CheckoutModal = () => {
 
                   No login required for one-time purchases! Enter your delivery
 
-                  details below to receive fresh farm dispatch tomorrow morning.
+                  details below to receive fresh farm dispatch from tomorrow in your chosen slot.
 
                 </span>
 
@@ -1557,7 +1557,7 @@ export const CheckoutModal = () => {
 
                 <label className="text-xs font-medium text-stone-600">
 
-                  Morning Time Slot *
+                  Delivery Time Slot *
 
                 </label>
 
@@ -1573,18 +1573,12 @@ export const CheckoutModal = () => {
 
                 >
 
-                  <option value="6:30 AM - 7:30 AM">
-
-                    6:30 AM - 7:30 AM (Standard)
-
+                  <option value="6:30 AM - 8:30 AM">
+                    Morning: 6:30 AM - 8:30 AM
                   </option>
 
-
-
-                  <option value="7:30 AM - 8:30 AM">
-
-                    7:30 AM - 8:30 AM (Morning)
-
+                  <option value="6:30 PM - 8:00 PM">
+                    Evening: 6:30 PM - 8:00 PM
                   </option>
 
                 </select>

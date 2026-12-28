@@ -60,7 +60,7 @@ export const CartDrawer = () => {
               </div>
               <div>
                 <h2 className="font-serif-display text-lg sm:text-xl font-bold">Your Farm Basket</h2>
-                <p className="text-[11px] sm:text-xs text-emerald-200">Fresh morning delivery from 6:30 AM</p>
+                <p className="text-[11px] sm:text-xs text-emerald-200">Delivery mornings 6:30 AM or evenings 6:30 PM</p>
               </div>
             </div>
             <button
@@ -199,7 +199,7 @@ export const CartDrawer = () => {
                   <span className="font-semibold text-stone-900">₹{Number(cartTotal).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-stone-600">
-                  <span>Morning Door Delivery</span>
+                  <span>Door Delivery</span>
                   <span className="font-semibold text-emerald-700">FREE</span>
                 </div>
                 <div className="flex justify-between text-stone-600">

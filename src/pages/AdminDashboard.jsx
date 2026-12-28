@@ -1652,7 +1652,7 @@ export const AdminDashboard = () => {
               <h3 className="font-serif-display text-xl font-bold text-[#042B1B]">
                 Morning Doorstep Delivery Roster
               </h3>
-              <p className="text-xs text-stone-500">Live delivery status for 6:30 AM - 8:30 AM dispatch runners</p>
+              <p className="text-xs text-stone-500">Live delivery status for morning (6:30 - 8:30 AM) and evening (6:30 - 8:00 PM) runners</p>
             </div>
 
             <div className="flex items-center space-x-3 w-full sm:w-auto">
@@ -3775,8 +3775,8 @@ export const AdminDashboard = () => {
                   <span className="font-bold text-base text-amber-800">{manifestBottlesReturned.toLocaleString()} Empty Bottles</span>
                 </div>
                 <div>
-                  <span className="text-stone-500 block text-[10px] uppercase font-bold">Default Delivery Window</span>
-                  <span className="font-bold text-base text-[#042B1B]">6:30 AM - 7:30 AM</span>
+                  <span className="text-stone-500 block text-[10px] uppercase font-bold">Delivery Windows</span>
+                  <span className="font-bold text-base text-[#042B1B]">6:30 AM - 8:30 AM / 6:30 PM - 8:00 PM</span>
                 </div>
               </div>
 

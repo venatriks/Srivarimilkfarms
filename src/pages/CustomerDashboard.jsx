@@ -472,7 +472,7 @@ export const CustomerDashboard = () => {
             </h2>
 
             <span className="text-xs text-stone-500 font-medium">
-              Next Delivery: Tomorrow, from 6:30 AM
+              Next Delivery: Tomorrow, in your chosen slot
             </span>
           </div>
 
@@ -898,12 +898,12 @@ export const CustomerDashboard = () => {
 
                     <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-stone-200 space-y-1">
                       <span className="text-stone-500 font-medium">
-                        Morning Delivery Slot
+                        Delivery Slot
                       </span>
 
                       <p className="font-bold text-[#0F3E2E] text-sm">
                         {subscription.deliverySlot ||
-                          '6:30 AM - 7:30 AM'}
+                          '6:30 AM - 8:30 AM'}
                       </p>
 
                       <p className="text-[10px] text-emerald-700">
@@ -967,7 +967,7 @@ export const CustomerDashboard = () => {
                   </h3>
 
                   <p className="text-sm text-stone-500 mt-2 max-w-xl">
-                    Choose your daily quantity and morning delivery schedule
+                    Choose your daily quantity and morning or evening delivery slot
                     to receive fresh milk at your doorstep.
                   </p>
                 </div>
@@ -1009,7 +1009,7 @@ export const CustomerDashboard = () => {
 
                       <span className="text-stone-500 text-[11px] block">
                         {formatDate(order.createdAt || order.date)} •{' '}
-                        {order.deliverySlot || '6:30 AM - 7:30 AM'}
+                        {order.deliverySlot || '6:30 AM - 8:30 AM'}
                       </span>
                     </div>
 
