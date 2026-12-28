@@ -4852,6 +4852,7 @@ export const AppProvider = ({ children }) => {
          * One-time orders
          */
         oneTimeOrders,
+        fetchOneTimeOrders,
         updateOneTimeOrderStatus,
         updateOneTimePaymentStatus,
 

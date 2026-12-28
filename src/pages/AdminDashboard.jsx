@@ -22,6 +22,7 @@ import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
 import { API_BASE_URL } from '../lib/apiConfig';
 import AdminOneTimeRefundPreview from '../components/AdminOneTimeRefundPreview';
+import RecordRazorpayRefund from '../components/RecordRazorpayRefund';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -108,7 +109,9 @@ function OneTimeItemAdjustment({ rows, productId }) {
 }
 
 function OneTimeRefundAmounts({ order, rows }) {
-  if (!rows.length) return <>₹{order.totalAmount}</>;
+  if (!rows.length) return order.paymentStatus === 'Refunded'
+    ? <div className="space-y-1"><div>Original: ₹{order.totalAmount}</div><div>Refunded in full</div></div>
+    : <>₹{order.totalAmount}</>;
   const processed = rows
     .filter(r => r.refund_status === 'processed')
     .reduce((sum, r) => sum + Number(r.refund_amount_paise), 0);
@@ -161,7 +164,7 @@ export const AdminDashboard = () => {
     subscriptions, fetchSubscriptions,
     contactQueries, updateContactQueryStatus, deleteContactQuery,
     employees, addEmployee, updateEmployee, deleteEmployee,
-    oneTimeOrders, updateOneTimeOrderStatus, updateOneTimePaymentStatus,
+    oneTimeOrders, updateOneTimeOrderStatus, updateOneTimePaymentStatus, fetchOneTimeOrders,
     exportDatabaseBackup, importDatabaseBackup, resetDatabaseToDefaults,
     dbLogs, showToast, supabaseActive
   } = useApp();
@@ -4149,13 +4152,15 @@ export const AdminDashboard = () => {
               const gross = paidOrders.reduce(
                 (sum, order) => sum + Math.round(Number(order.totalAmount) * 100), 0
               );
-              const refunded = paidOrders.reduce(
-                (sum, order) => sum +
-                  (refundAdjustments.byOrder[order.id] || [])
-                    .filter(row => row.refund_status === 'processed')
-                    .reduce((n, row) => n + Number(row.refund_amount_paise), 0),
-                0
-              );
+              const refunded = paidOrders.reduce((sum, order) => {
+                const processed = (refundAdjustments.byOrder[order.id] || [])
+                  .filter(row => row.refund_status === 'processed');
+                // A full refund made in the Razorpay dashboard has no item rows.
+                if (!processed.length && order.paymentStatus === 'Refunded') {
+                  return sum + Math.round(Number(order.totalAmount) * 100);
+                }
+                return sum + processed.reduce((n, row) => n + Number(row.refund_amount_paise), 0);
+              }, 0);
               const ready = refundAdjustments.status === 'ready';
               const validGross = Number.isSafeInteger(gross) && gross >= 0;
               const validRefund = Number.isSafeInteger(refunded) &&
@@ -4346,6 +4351,16 @@ export const AdminDashboard = () => {
                               Mark as Paid
                             </button>
                           )}
+                          {user?.role === 'admin' && ord.paymentMethod === 'Razorpay' &&
+                            ord.paymentStatus === 'Paid' && ord.status !== 'Cancelled' && (
+                            <RecordRazorpayRefund
+                              orderId={ord.id}
+                              orderNumber={ord.orderNumber || ord.id}
+                              amount={ord.totalAmount}
+                              showToast={showToast}
+                              onDone={async () => { await fetchOneTimeOrders?.(); refundAdjustments.refresh?.(); }}
+                            />
+                          )}
                         </div>
                       </td>
 
@@ -4366,7 +4381,7 @@ export const AdminDashboard = () => {
                             if (nextStatus === 'Cancelled' &&
                                 ord.paymentMethod === 'Razorpay' &&
                                 ord.paymentStatus === 'Paid') {
-                              showToast('Remove the prepaid items using the refund workflow to cancel this order.', 'error');
+                              showToast('Paid online order: remove the items with Preview refund under Products, or use "Already refunded in Razorpay?" if you refunded it in Razorpay.', 'error');
                               return;
                             }
 
