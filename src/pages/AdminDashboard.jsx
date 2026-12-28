@@ -23,6 +23,7 @@ import { supabase } from '../lib/supabase';
 import { API_BASE_URL } from '../lib/apiConfig';
 import AdminOneTimeRefundPreview from '../components/AdminOneTimeRefundPreview';
 import RecordRazorpayRefund from '../components/RecordRazorpayRefund';
+import AdminCodItemRemove, { CancelRequestNote } from '../components/AdminCodItemRemove';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -93,9 +94,11 @@ function OneTimeItemAdjustment({ rows, productId }) {
         <div key={i}>
           Removed from fulfillment: {r.removed_quantity}
           {' · '}
-          {r.refund_status === 'processed'
-            ? 'Refunded ' + formatRefundMoney(Number(r.refund_amount_paise))
-            : 'Refund: ' + (r.refund_status || 'status unavailable')}
+          {!r.refund_id
+            ? 'No charge (cash on delivery)'
+            : r.refund_status === 'processed'
+              ? 'Refunded ' + formatRefundMoney(Number(r.refund_amount_paise))
+              : 'Refund: ' + (r.refund_status || 'status unavailable')}
           {r.refund_status === 'failed' && (
             <p role="alert" className="mt-1 font-semibold text-red-700">
               Refund failed. Manual attention required. Check Razorpay before
@@ -109,6 +112,21 @@ function OneTimeItemAdjustment({ rows, productId }) {
 }
 
 function OneTimeRefundAmounts({ order, rows }) {
+  const cashRows = rows.filter(r => !r.refund_id);
+  if (cashRows.length && order.paymentMethod === 'Cash on Delivery') {
+    const removed = cashRows.reduce((sum, r) => {
+      const item = (order.items || []).find(i => String(i.product_id) === String(r.product_id));
+      return sum + Math.round(Number(r.removed_quantity) * Number(item?.price || 0) * 100);
+    }, 0);
+    const original = Math.round(Number(order.totalAmount) * 100);
+    return (
+      <div className="space-y-1">
+        <div>Original: ₹{order.totalAmount}</div>
+        <div>Items removed: {formatRefundMoney(removed)}</div>
+        {order.status !== 'Cancelled' && <div>To collect: {formatRefundMoney(Math.max(original - removed, 0))}</div>}
+      </div>
+    );
+  }
   if (!rows.length) return order.paymentStatus === 'Refunded'
     ? <div className="space-y-1"><div>Original: ₹{order.totalAmount}</div><div>Refunded in full</div></div>
     : <>₹{order.totalAmount}</>;
@@ -172,6 +190,21 @@ export const AdminDashboard = () => {
   const refundAdjustments = useOneTimeOrderAdjustments(
     oneTimeOrders, user?.role === 'admin'
   );
+  const [cancelRequests, setCancelRequests] = useState([]);
+  const [cancelRequestsRevision, setCancelRequestsRevision] = useState(0);
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    let active = true;
+    supabase.rpc('smf_admin_cancel_requests').then(({ data, error }) => {
+      if (active) setCancelRequests(error ? [] : (data || []));
+    });
+    return () => { active = false; };
+  }, [user?.role, cancelRequestsRevision, oneTimeOrders]);
+  const refreshOrderChanges = async () => {
+    setCancelRequestsRevision(v => v + 1);
+    refundAdjustments.refresh();
+    await fetchOneTimeOrders?.();
+  };
 
   const [activeTab, setActiveTab] = useState('distribution'); // 'distribution' | 'users' | 'products' | 'queries' | 'employees' | 'onetime-orders' | 'database' | 'add'
   const approvalQueues = useApprovalQueues(user, authLoading);
@@ -4094,6 +4127,11 @@ export const AdminDashboard = () => {
                 <ShoppingBag className="w-5 h-5 text-[#DFB33F]" />
                 <span>One-Time Orders Database</span>
               </h3>
+              {cancelRequests.length > 0 && (
+                <p className="mt-1 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                  {cancelRequests.length} customer cancel request{cancelRequests.length === 1 ? '' : 's'} waiting (shown under the item)
+                </p>
+              )}
               <p className="text-xs text-stone-500 mt-0.5">
                 View & manage non-subscription direct product orders, customer info, delivery details, and payment status.
               </p>
@@ -4301,9 +4339,38 @@ export const AdminDashboard = () => {
                                   <AdminOneTimeRefundPreview
                                     orderId={ord.id}
                                     productId={item.product_id}
-                                    onChanged={refundAdjustments.refresh} defaultQuantity={item.quantity} productName={resolveOrderProductName(item, products)} orderNumber={ord.orderNumber || ord.id}
+                                    onChanged={refreshOrderChanges} defaultQuantity={item.quantity} productName={resolveOrderProductName(item, products)} orderNumber={ord.orderNumber || ord.id}
                                   />
                                 )}
+                              {refundAdjustments.status === 'ready' &&
+                                user?.role === 'admin' &&
+                                ord.paymentMethod === 'Cash on Delivery' &&
+                                ord.paymentStatus === 'Pending' &&
+                                ['Confirmed', 'Processing', 'In Transit'].includes(ord.status) &&
+                                item.product_id && (() => {
+                                  const removed = (refundAdjustments.byOrder[ord.id] || [])
+                                    .filter(r => r.product_id === item.product_id)
+                                    .reduce((sum, r) => sum + Math.round(Number(r.removed_quantity) * 1000), 0);
+                                  const remaining = (Math.round(Number(item.quantity) * 1000) - removed) / 1000;
+                                  return remaining > 0 && (
+                                    <AdminCodItemRemove
+                                      orderId={ord.id}
+                                      orderNumber={ord.orderNumber || ord.id}
+                                      productId={item.product_id}
+                                      productName={resolveOrderProductName(item, products)}
+                                      remaining={remaining}
+                                      unitPrice={item.price}
+                                      onDone={refreshOrderChanges}
+                                      showToast={showToast}
+                                    />
+                                  );
+                                })()}
+                              {cancelRequests
+                                .filter(r => r.order_id === ord.id && r.product_id === item.product_id)
+                                .map(r => (
+                                  <CancelRequestNote key={r.id} request={r} showToast={showToast}
+                                    onDone={() => setCancelRequestsRevision(v => v + 1)} />
+                                ))}
                             </div>
                           ))}
                         </div>

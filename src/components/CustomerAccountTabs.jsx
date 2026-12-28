@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
 import { fetchOrderPacks, packsText } from '../lib/orderPacks.mjs';
@@ -147,7 +148,87 @@ function Tracking({ entry }) {
   );
 }
 
-function OrderCard({ entry }) {
+const OPEN = ['Confirmed', 'Processing', 'In Transit'];
+
+function CancelItemDialog({ entry, line, onClose, onDone }) {
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const immediate = entry.paymentMethod === 'Cash on Delivery' && entry.payment === 'Pending' && entry.status === 'Confirmed';
+  const online = entry.paymentMethod === 'Razorpay';
+
+  async function submit() {
+    setBusy(true);
+    setError('');
+    try {
+      const { data, error: rpcError } = await supabase.rpc('smf_customer_cancel_one_time_item', {
+        p_order_id: String(entry.id), p_product_id: String(line.productId), p_reason: reason.trim() || null
+      });
+      if (rpcError) throw rpcError;
+      onDone(data?.result === 'cancelled'
+        ? (data.order_cancelled ? 'Item cancelled. That was the last item, so the whole order is cancelled.' : 'Item cancelled. You will not be charged for it.')
+        : 'Request sent. We will confirm the cancellation shortly.');
+    } catch (err) {
+      setError(err.message || 'Unable to cancel this item');
+      setBusy(false);
+    }
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true"
+      onClick={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-3 text-sm">
+        <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E]">Cancel this item?</h3>
+        <p className="font-semibold text-stone-800">{line.text}</p>
+        <p className="text-stone-600">
+          {immediate
+            ? 'This item will be removed from your order now, and the amount to pay on delivery goes down.'
+            : online
+              ? 'We will review your request. Once approved, the amount for this item is refunded to your original payment method, usually within 5-7 working days.'
+              : 'Your order is already being prepared, so we will review your request and confirm.'}
+        </p>
+        <label className="block font-semibold">Reason (optional)
+          <input className={field} maxLength={400} value={reason} disabled={busy} onChange={e => setReason(e.target.value)} />
+        </label>
+        {error && <p role="alert" className="text-red-700">{error}</p>}
+        <div className="flex gap-3 pt-1">
+          <button type="button" onClick={submit} disabled={busy}
+            className="flex-1 rounded-xl bg-red-700 px-4 py-3 font-bold text-white disabled:opacity-50">
+            {busy ? 'Please wait…' : immediate ? 'Cancel item' : 'Request cancellation'}
+          </button>
+          <button type="button" onClick={onClose} disabled={busy}
+            className="flex-1 rounded-xl border border-stone-300 px-4 py-3 font-bold text-stone-700 disabled:opacity-50">Keep item</button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+function OrderLine({ entry, line, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const removed = line.removed >= line.quantity - 0.0005;
+  const canCancel = entry.kind === 'order' && line.productId && OPEN.includes(entry.status) && !removed && !line.requested &&
+    ((entry.paymentMethod === 'Cash on Delivery' && entry.payment === 'Pending') ||
+     (entry.paymentMethod === 'Razorpay' && entry.payment === 'Paid'));
+  return (
+    <div className="text-sm text-stone-700">
+      <span className={removed ? 'line-through text-stone-400' : ''}>{line.text}</span>
+      {removed && <span className="ml-2 text-xs font-semibold text-red-700">Cancelled</span>}
+      {!removed && line.removed > 0 && <span className="ml-2 text-xs font-semibold text-red-700">{line.removed} cancelled</span>}
+      {line.requested && !removed && <span className="ml-2 text-xs font-semibold text-amber-700">Cancellation requested</span>}
+      {canCancel && (
+        <button type="button" onClick={() => setOpen(true)} className="ml-3 text-xs font-bold text-red-700 underline">Cancel item</button>
+      )}
+      {note && <p role="status" className="text-xs text-emerald-800">{note}</p>}
+      {open && <CancelItemDialog entry={entry} line={line} onClose={() => setOpen(false)}
+        onDone={message => { setOpen(false); setNote(message); onChanged(); }} />}
+    </div>
+  );
+}
+
+function OrderCard({ entry, onChanged }) {
   return (
     <article className="bg-white border border-[#0F3E2E]/10 shadow-sm rounded-2xl p-5 space-y-3">
       <div className="flex flex-wrap justify-between gap-2">
@@ -160,7 +241,16 @@ function OrderCard({ entry }) {
           <span className="block">{entry.slot}</span>
         </div>
       </div>
-      {entry.lines.map((line, i) => <p key={i} className="text-sm text-stone-700">{line}</p>)}
+      {entry.lines.map((line, i) => typeof line === 'string'
+        ? <p key={i} className="text-sm text-stone-700">{line}</p>
+        : <OrderLine key={i} entry={entry} line={line} onChanged={onChanged} />)}
+      {entry.kind === 'order' && entry.removedValue > 0 && entry.status !== 'Cancelled' && (
+        <p className="text-sm text-stone-700">
+          {entry.paymentMethod === 'Cash on Delivery'
+            ? <>Amount to pay on delivery: <strong>{money(Number(entry.total) - entry.removedValue)}</strong></>
+            : <>Cancelled items: {money(entry.removedValue)} (refunded to your original payment method)</>}
+        </p>
+      )}
       {entry.kind === 'order' && (
         <p className="text-sm">Total <strong>{money(entry.total)}</strong> · {entry.paymentMethod} · Payment {entry.status === 'Cancelled' && entry.payment === 'Pending' ? 'not collected' : String(entry.payment || '—').toLowerCase()}</p>
       )}
@@ -169,13 +259,13 @@ function OrderCard({ entry }) {
   );
 }
 
-function Section({ title, empty, entries, limit, onMore }) {
+function Section({ title, empty, entries, limit, onMore, onChanged }) {
   return (
     <section className="space-y-3">
       <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E]">{title} ({entries.length})</h3>
       {entries.length === 0
         ? <p className="text-sm text-stone-500">{empty}</p>
-        : entries.slice(0, limit ?? entries.length).map(e => <OrderCard key={`${e.kind}-${e.id}`} entry={e} />)}
+        : entries.slice(0, limit ?? entries.length).map(e => <OrderCard key={`${e.kind}-${e.id}`} entry={e} onChanged={onChanged} />)}
       {limit != null && entries.length > limit && (
         <button type="button" onClick={onMore} className="text-sm font-bold underline text-[#0F3E2E]">Show more</button>
       )}
@@ -188,6 +278,7 @@ export function CustomerOrders() {
   const [orders, setOrders] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
   const [tracking, setTracking] = useState([]);
+  const [changes, setChanges] = useState([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
@@ -224,7 +315,9 @@ export function CustomerOrders() {
           if (t.error) break; // tracking times are optional
           rows = rows.concat(t.data || []);
         }
+        const c = await supabase.rpc('smf_my_order_item_changes'); // optional: older databases lack it
         if (!active) return;
+        setChanges(c.error ? [] : (c.data || []));
         setOrders((o.data || []).map(x => ({ ...x, packs: packs[x.id] })));
         setDeliveries(d.data || []);
         setTracking(rows);
@@ -258,8 +351,21 @@ export function CustomerOrders() {
         lines: (Array.isArray(o.items) ? o.items : []).map(item => {
           const pid = item.product_id ?? item.productId ?? item.id;
           const packs = packsText(o.packs, pid);
-          return `${item.name || item.product_name || item.productName || productName(pid) || 'Product'} × ${item.quantity}${packs ? ` (${packs})` : ''}`;
+          const mine = changes.filter(c => String(c.order_id) === String(o.id) && String(c.product_id) === String(pid));
+          return {
+            productId: pid,
+            quantity: Number(item.quantity) || 0,
+            text: `${item.name || item.product_name || item.productName || productName(pid) || 'Product'} × ${item.quantity}${packs ? ` (${packs})` : ''}`,
+            removed: mine.filter(c => c.kind === 'removed').reduce((sum, c) => sum + Number(c.quantity), 0),
+            requested: mine.some(c => c.kind === 'request' && c.status === 'open')
+          };
         }),
+        removedValue: (Array.isArray(o.items) ? o.items : []).reduce((sum, item) => {
+          const pid = item.product_id ?? item.productId ?? item.id;
+          const qty = changes.filter(c => String(c.order_id) === String(o.id) && String(c.product_id) === String(pid) && c.kind === 'removed')
+            .reduce((n, c) => n + Number(c.quantity), 0);
+          return sum + qty * (Number(item.price) || 0);
+        }, 0),
         sortKey: o.created_at
       })),
       ...deliveries.map(d => {
@@ -288,7 +394,7 @@ export function CustomerOrders() {
       upcoming: entries.filter(e => !finished(e) && e.kind === 'delivery' && e.date > today).sort(byDate),
       past: entries.filter(finished).sort((a, b) => byDate(b, a))
     };
-  }, [orders, deliveries, tracking, products, subscriptions]);
+  }, [orders, deliveries, tracking, products, subscriptions, changes]);
 
   return (
     <div className="space-y-8">
@@ -298,9 +404,9 @@ export function CustomerOrders() {
       </div>
       {busy ? <p>Loading orders…</p> : error ? <p role="alert">{error}</p> : (
         <>
-          <Section title="In progress" empty="Nothing on its way right now." entries={groups.current} />
-          <Section title="Upcoming deliveries" empty="No upcoming deliveries scheduled yet. Subscription deliveries appear here the evening before." entries={groups.upcoming} />
-          <Section title="Past orders" empty="No past orders yet." entries={groups.past} limit={pastLimit} onMore={() => setPastLimit(n => n + 10)} />
+          <Section title="In progress" empty="Nothing on its way right now." entries={groups.current} onChanged={() => setRefresh(n => n + 1)} />
+          <Section title="Upcoming deliveries" empty="No upcoming deliveries scheduled yet. Subscription deliveries appear here the evening before." entries={groups.upcoming} onChanged={() => setRefresh(n => n + 1)} />
+          <Section title="Past orders" empty="No past orders yet." entries={groups.past} limit={pastLimit} onMore={() => setPastLimit(n => n + 10)} onChanged={() => setRefresh(n => n + 1)} />
         </>
       )}
     </div>
