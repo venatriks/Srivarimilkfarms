@@ -194,7 +194,7 @@ export default function AdminOneTimeRefundPreview({ orderId, productId, refundId
     <div className="mt-1 text-xs">
       <button type="button" onClick={recover} disabled={busy}
         className="font-semibold text-blue-700 underline disabled:opacity-50">
-        {busy ? 'Checking…' : settlementOnly ? 'Retry order settlement' : 'Recover / reconcile refund'}
+        {busy ? 'Checking…' : settlementOnly ? 'Retry order settlement' : 'Check refund status'}
       </button>
       {outcome && <p role="status">{outcome}</p>}
       {error && <p role="alert" className="text-red-700">{error}</p>}

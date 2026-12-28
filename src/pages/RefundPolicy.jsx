@@ -15,7 +15,7 @@ const sections = [
   },
   {
     title: 'Refund Processing',
-    body: 'Approved refunds will be processed within 5–7 business days. For online payments, refunds will be initiated to the original payment method, subject to payment provider and banking processing times. For Cash on Delivery (COD), approved refunds will be transferred through UPI, and the refund process and relevant details will be communicated directly to the customer.'
+    body: 'Approved refunds will be processed within 3–5 working days. For online payments, refunds will be initiated to the original payment method, subject to payment provider and banking processing times. For Cash on Delivery (COD), approved refunds will be transferred through UPI, and the refund process and relevant details will be communicated directly to the customer.'
   },
   {
     title: 'Order Cancellation Policy',

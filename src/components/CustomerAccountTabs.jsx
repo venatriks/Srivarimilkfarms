@@ -184,7 +184,7 @@ function CancelItemDialog({ entry, line, onClose, onDone }) {
           {immediate
             ? 'This item will be removed from your order now, and the amount to pay on delivery goes down.'
             : online
-              ? 'We will review your request. Once approved, the amount for this item is refunded to your original payment method, usually within 5-7 working days.'
+              ? 'We will review your request. Once approved, the amount for this item is refunded to your original payment method within 3-5 working days.'
               : 'Your order is already being prepared, so we will review your request and confirm.'}
         </p>
         <label className="block font-semibold">Reason (optional)
