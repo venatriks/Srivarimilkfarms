@@ -4301,7 +4301,7 @@ export const AdminDashboard = () => {
                                   <AdminOneTimeRefundPreview
                                     orderId={ord.id}
                                     productId={item.product_id}
-                                    onChanged={refundAdjustments.refresh} defaultQuantity={item.quantity}
+                                    onChanged={refundAdjustments.refresh} defaultQuantity={item.quantity} productName={resolveOrderProductName(item, products)} orderNumber={ord.orderNumber || ord.id}
                                   />
                                 )}
                             </div>
