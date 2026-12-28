@@ -4324,7 +4324,7 @@ export const AdminDashboard = () => {
                                       productId={item.product_id}
                                       refundId={r.refund_id}
                                       settlementOnly={r.refund_status === 'processed'}
-                                      onChanged={refundAdjustments.refresh}
+                                      onChanged={refreshOrderChanges}
                                     />
                                   ))}
                               {refundAdjustments.status === 'ready' &&
