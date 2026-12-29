@@ -37,6 +37,24 @@
   html {
     font-size: 15px;
   }
+
+  /* Keep form fields inside their card. iPhone gives date and time fields a fixed width otherwise. */
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-height: 2.5rem;
+  }
 }
 
 /* iPhone zooms the page when a text box under 16px is tapped; keep form fields at 16px there. */

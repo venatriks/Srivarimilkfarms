@@ -1707,12 +1707,12 @@ export const AdminDashboard = () => {
               <tbody className="divide-y divide-stone-100 font-medium max-md:block max-md:divide-y-0">
                 {filteredDist.map((item) => (
                   <tr key={item.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
-                    <td data-label="Customer Name" className="py-4 px-4 font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                    <td data-label="Customer Name" className="py-4 px-4 font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                       {item.customerName}
                       <span className="text-[10px] text-stone-400 block">{item.phone}</span>
                     </td>
-                    <td data-label="Delivery Address" className="py-4 px-4 text-stone-600 max-w-xs max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">{item.address}</td>
-                    <td data-label="Order Items" className="py-4 px-4 font-bold text-stone-800 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                    <td data-label="Delivery Address" className="py-4 px-4 text-stone-600 max-w-xs max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{item.address}</td>
+                    <td data-label="Order Items" className="py-4 px-4 font-bold text-stone-800 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                       {deliveryProductName(item)} ({item.quantity})
                       {(() => {
                         const plan = subscriptions.find(s => s.id === item.subscriptionId);
@@ -1732,7 +1732,7 @@ export const AdminDashboard = () => {
                         );
                       })()}
                     </td>
-                    <td data-label="Delivery Date and Slot" className="py-4 px-4 text-stone-500 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                    <td data-label="Delivery Date and Slot" className="py-4 px-4 text-stone-500 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                       <span className="block whitespace-nowrap font-bold text-[#042B1B]">{deliveryDateLabel(item)}</span>
                       {(() => {
                         const isRecurringProduct =
@@ -1774,8 +1774,8 @@ export const AdminDashboard = () => {
                         );
                       })()}
                     </td>
-                    <td data-label="Bottle Return" className="py-4 px-4 font-bold text-amber-800 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">{item.bottleReturnCount} Glass Bottles</td>
-                    <td data-label="Assigned Agent" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                    <td data-label="Bottle Return" className="py-4 px-4 font-bold text-amber-800 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{item.bottleReturnCount} Glass Bottles</td>
+                    <td data-label="Assigned Agent" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                       <select
                         value={item.assignedEmployeeId || ''}
                         onChange={async (e) => {
@@ -1823,7 +1823,7 @@ export const AdminDashboard = () => {
                           )}
                       </select>
                     </td>
-                    <td data-label="Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                    <td data-label="Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                       <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getRosterStatus(item) === 'Delivered'
                         ? 'bg-emerald-100 text-emerald-800'
                         : getRosterStatus(item) === 'In Transit'
@@ -1833,7 +1833,7 @@ export const AdminDashboard = () => {
                         {getRosterStatus(item)}
                       </span>
                     </td>
-                    <td data-label="Actions" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                    <td data-label="Actions" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                       <div className="flex items-center gap-2 whitespace-nowrap">
                       <select
                         value={getRosterStatus(item)}
@@ -2065,8 +2065,8 @@ export const AdminDashboard = () => {
             </div>
           ) : (
             <div className="overflow-x-auto touch-pan-x rounded-2xl border border-stone-200">
-              <table className="min-w-[700px] w-full text-sm">
-                <thead className="bg-[#042B1B] text-white">
+              <table className="min-w-[700px] w-full text-sm max-md:min-w-0 max-md:block">
+                <thead className="bg-[#042B1B] text-white max-md:hidden">
                   <tr>
                     <th className="px-4 py-3 text-left font-bold">Customer</th>
                     <th className="px-4 py-3 text-left font-bold">Product</th>
@@ -2080,7 +2080,7 @@ export const AdminDashboard = () => {
                     <th className="px-4 py-3 text-left font-bold">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-stone-100 max-md:block max-md:divide-y-0">
                   {listedSubscriptions
                     .filter(subscription => {
                       const frequency = String(subscription.frequency || '').toLowerCase();
@@ -2095,18 +2095,18 @@ export const AdminDashboard = () => {
                       ].includes(frequency);
                     })
                     .map(subscription => (
-                      <tr key={subscription.id} className="hover:bg-stone-50">
-                        <td className="px-4 py-4 align-top">
+                      <tr key={subscription.id} className="hover:bg-stone-50 max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
+                        <td data-label="Customer" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <div className="font-bold text-[#042B1B]">{subscription.customerName || 'Customer'}</div>
                           <div className="text-xs text-stone-500">{subscription.customerEmail || '—'}</div>
                           {subscription.customerPhone && <div className="text-xs text-stone-500">{subscription.customerPhone}</div>}
                         </td>
-                        <td className="px-4 py-4 align-top">
+                        <td data-label="Product" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <div className="font-semibold text-stone-800">{subscription.productName || 'Milk Product'}</div>
                           <div className="text-xs text-stone-500">{subscription.productId}</div>
                           {subscription.subscriptionNumber && <div className="text-xs font-semibold text-stone-600">{subscription.subscriptionNumber}</div>}
                         </td>
-                        <td className="px-4 py-4 align-top font-semibold">
+                        <td data-label="Qty" className="px-4 py-4 align-top font-semibold max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {subscription.quantity} {subscription.unit || 'Liter'}
                           {subscription.packSize != null && (
                             <div className="text-xs font-normal text-stone-500">
@@ -2114,11 +2114,11 @@ export const AdminDashboard = () => {
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-4 align-top">{subscription.frequencyLabel || (String(subscription.frequency).toLowerCase() === 'daily' ? 'Daily Morning' : subscription.frequency || '—')}</td>
-                        <td className="px-4 py-4 align-top">{subscription.deliverySlot || '—'}</td>
-                        <td className="px-4 py-4 align-top">{subscription.startDate || '—'}</td>
-                        <td className="px-4 py-4 align-top font-bold text-[#042B1B]">₹{Number(subscription.pricePerDay || 0).toLocaleString('en-IN')}</td>
-                        <td className="px-4 py-4 align-top">
+                        <td data-label="Frequency" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{subscription.frequencyLabel || (String(subscription.frequency).toLowerCase() === 'daily' ? 'Daily Morning' : subscription.frequency || '—')}</td>
+                        <td data-label="Delivery" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{subscription.deliverySlot || '—'}</td>
+                        <td data-label="Start Date" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{subscription.startDate || '—'}</td>
+                        <td data-label="Per day" className="px-4 py-4 align-top font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">₹{Number(subscription.pricePerDay || 0).toLocaleString('en-IN')}</td>
+                        <td data-label="Status" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {(() => {
                             const awaitingPrepaidPayment =
                               subscription.billingType === 'prepaid' &&
@@ -2131,7 +2131,7 @@ export const AdminDashboard = () => {
                             );
                           })()}
                         </td>
-                        <td className="px-4 py-4 align-top">
+                        <td data-label="Approval" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <div className="flex flex-col items-start gap-2">
                             <span className={`text-xs font-bold ${subscription.approvalStatus === 'Approved'
                                 ? 'text-emerald-700'
@@ -2161,7 +2161,7 @@ export const AdminDashboard = () => {
                               )}
                           </div>
                         </td>
-                        <td className="px-4 py-4 align-top">
+                        <td data-label="Action" className="px-4 py-4 align-top max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {subscription.adminRemovedAt ? (
                             <span className="text-xs font-semibold text-stone-500">Deleted</span>
                           ) : (
@@ -2296,8 +2296,8 @@ export const AdminDashboard = () => {
               </div>
 
               <div className="overflow-x-auto touch-pan-x">
-                <table className="min-w-[750px] w-full text-left text-xs">
-                  <thead>
+                <table className="min-w-[750px] w-full text-left text-xs max-md:min-w-0 max-md:block">
+                  <thead className="max-md:hidden">
                     <tr className="bg-[#042B1B]/5 border-b border-stone-200 text-[#042B1B] uppercase font-bold tracking-wider">
                       <th className="py-3 px-3">User Details</th>
                       <th className="py-3 px-3">Role</th>
@@ -2306,21 +2306,21 @@ export const AdminDashboard = () => {
                       <th className="py-3 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 font-medium">
+                  <tbody className="divide-y divide-stone-100 font-medium max-md:block max-md:divide-y-0">
                     {filteredUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-stone-50 transition-colors">
-                        <td className="py-3 px-3">
+                      <tr key={u.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
+                        <td data-label="User Details" className="py-3 px-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <strong className="text-[#042B1B] block">{u.name}</strong>
                           <span className="text-[10px] text-stone-500 block">{u.email}</span>
                           <span className="text-[10px] text-stone-400">{u.phone}</span>
                         </td>
-                        <td className="py-3 px-3">
+                        <td data-label="Role" className="py-3 px-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800'
                             }`}>
                             {u.role}
                           </span>
                         </td>
-                        <td className="py-3 px-3">
+                        <td data-label="Wallet" className="py-3 px-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <input
                             type="number"
                             value={u.walletBalance}
@@ -2328,8 +2328,8 @@ export const AdminDashboard = () => {
                             className="w-20 px-2 py-1 bg-stone-100 border border-stone-300 rounded font-bold text-[#042B1B]"
                           />
                         </td>
-                        <td className="py-3 px-3 text-stone-600 max-w-xs truncate">{u.address}</td>
-                        <td className="py-3 px-3 text-right">
+                        <td data-label="Address" className="py-3 px-3 text-stone-600 max-w-xs truncate max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{u.address}</td>
+                        <td data-label="Actions" className="py-3 px-3 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <button
                             onClick={() => {
                               if (window.confirm(`Are you sure you want to delete user account "${u.name}" (${u.email}) from the database?`)) {
@@ -2777,8 +2777,8 @@ export const AdminDashboard = () => {
               </h4>
 
               <div className="overflow-x-auto rounded-2xl border border-stone-200">
-                <table className="w-full min-w-[850px] text-left text-xs">
-                  <thead className="bg-[#042B1B] text-white">
+                <table className="w-full min-w-[850px] text-left text-xs max-md:min-w-0 max-md:block">
+                  <thead className="bg-[#042B1B] text-white max-md:hidden">
                     <tr>
                       <th className="px-4 py-3">Product</th>
                       <th className="px-4 py-3">Price</th>
@@ -2789,34 +2789,34 @@ export const AdminDashboard = () => {
                     </tr>
                   </thead>
 
-                  <tbody>
+                  <tbody className="max-md:block max-md:divide-y-0">
                     {inventorySummary.map((product) => (
                       <tr
                         key={product.product_id}
-                        className="border-t border-stone-200 hover:bg-[#FBF9F3]"
+                        className="border-t border-stone-200 hover:bg-[#FBF9F3] max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm"
                       >
-                        <td className="px-4 py-3 font-semibold text-[#042B1B]">
+                        <td data-label="Product" className="px-4 py-3 font-semibold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {product.product_name}
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td data-label="Price" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           ₹{Number(product.product_price || 0).toLocaleString('en-IN')}
                           {product.product_unit ? ` / ${product.product_unit}` : ''}
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td data-label="Physical" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {product.physical_stock}
                         </td>
 
-                        <td className="px-4 py-3 text-amber-700">
+                        <td data-label="Reserved" className="px-4 py-3 text-amber-700 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {product.reserved_stock}
                         </td>
 
-                        <td className="px-4 py-3 font-bold text-emerald-700">
+                        <td data-label="Available" className="px-4 py-3 font-bold text-emerald-700 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           {product.available_stock}
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td data-label="Status" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <span
                             className={`inline-block rounded-full px-3 py-1 font-bold ${!product.is_available
                               ? 'bg-stone-200 text-stone-700'
@@ -2894,8 +2894,8 @@ export const AdminDashboard = () => {
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-stone-200">
-                  <table className="w-full min-w-[1100px] text-left text-xs">
-                    <thead className="bg-[#042B1B] text-white">
+                  <table className="w-full min-w-[1100px] text-left text-xs max-md:min-w-0 max-md:block">
+                    <thead className="bg-[#042B1B] text-white max-md:hidden">
                       <tr>
                         <th className="px-4 py-3">Date</th>
                         <th className="px-4 py-3">Product</th>
@@ -2909,25 +2909,25 @@ export const AdminDashboard = () => {
                       </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody className="max-md:block max-md:divide-y-0">
                       {inventoryMovements.map((movement) => (
                         <tr
                           key={movement.movement_id}
-                          className="border-t border-stone-200 hover:bg-[#FBF9F3]"
+                          className="border-t border-stone-200 hover:bg-[#FBF9F3] max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm"
                         >
-                          <td className="px-4 py-3 whitespace-nowrap">
+                          <td data-label="Date" className="px-4 py-3 whitespace-nowrap max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {new Date(movement.created_at).toLocaleString('en-IN')}
                           </td>
 
-                          <td className="px-4 py-3 font-semibold">
+                          <td data-label="Product" className="px-4 py-3 font-semibold max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.product_name || movement.product_id}
                           </td>
 
-                          <td className="px-4 py-3">
+                          <td data-label="Movement" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.movement_type}
                           </td>
 
-                          <td className={`px-4 py-3 font-bold ${movement.quantity_change > 0
+                          <td className="max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal" data-label="Change" className={`px-4 py-3 font-bold ${movement.quantity_change > 0
                             ? 'text-emerald-700'
                             : 'text-red-600'
                             }`}>
@@ -2935,23 +2935,23 @@ export const AdminDashboard = () => {
                             {movement.quantity_change}
                           </td>
 
-                          <td className="px-4 py-3">
+                          <td data-label="Before" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.stock_before}
                           </td>
 
-                          <td className="px-4 py-3">
+                          <td data-label="After" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.stock_after}
                           </td>
 
-                          <td className="px-4 py-3">
+                          <td data-label="Reference" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.source_id}
                           </td>
 
-                          <td className="px-4 py-3">
+                          <td data-label="Reason" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.notes || '—'}
                           </td>
 
-                          <td className="px-4 py-3">
+                          <td data-label="Administrator" className="px-4 py-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                             {movement.actor_name?.trim()
                               || (movement.actor_id
                                 ? movement.actor_id
@@ -3014,8 +3014,8 @@ export const AdminDashboard = () => {
             </div>
           ) : (
             <div className="overflow-x-auto touch-pan-x">
-              <table className="min-w-[700px] w-full text-left text-xs">
-                <thead>
+              <table className="min-w-[700px] w-full text-left text-xs max-md:min-w-0 max-md:block">
+                <thead className="max-md:hidden">
                   <tr className="bg-[#042B1B]/5 border-b border-stone-200 text-[#042B1B] uppercase font-bold tracking-wider">
                     <th className="py-3.5 px-4">Customer Details</th>
                     <th className="py-3.5 px-4">Subject & Date</th>
@@ -3024,22 +3024,22 @@ export const AdminDashboard = () => {
                     <th className="py-3.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 font-medium">
+                <tbody className="divide-y divide-stone-100 font-medium max-md:block max-md:divide-y-0">
                   {filteredQueries.map((q) => (
-                    <tr key={q.id} className="hover:bg-stone-50 transition-colors">
-                      <td className="py-4 px-4 font-bold text-[#042B1B]">
+                    <tr key={q.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
+                      <td data-label="Customer Details" className="py-4 px-4 font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         {q.name}
                         <span className="text-[10px] text-stone-500 block font-normal">{q.email}</span>
                         <span className="text-[10px] text-stone-400 block font-normal">{q.phone || 'No phone provided'}</span>
                       </td>
-                      <td className="py-4 px-4">
+                      <td data-label="Subject and Date" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <span className="font-bold text-[#042B1B] block">{q.subject}</span>
                         <span className="text-[10px] text-stone-400">{new Date(q.created_at || Date.now()).toLocaleDateString()}</span>
                       </td>
-                      <td className="py-4 px-4 text-stone-700 max-w-sm whitespace-pre-line leading-relaxed bg-stone-50/50 rounded-xl p-3 border border-stone-100">
+                      <td data-label="Message" className="py-4 px-4 text-stone-700 max-w-sm whitespace-pre-line leading-relaxed bg-stone-50/50 rounded-xl p-3 border border-stone-100 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         {q.message}
                       </td>
-                      <td className="py-4 px-4">
+                      <td data-label="Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <select
                           value={q.status || 'Pending'}
                           onChange={(e) => updateContactQueryStatus(q.id, e.target.value)}
@@ -3053,7 +3053,7 @@ export const AdminDashboard = () => {
                           <option value="Completed">Completed (Auto-Remove)</option>
                         </select>
                       </td>
-                      <td className="py-4 px-4 text-right">
+                      <td data-label="Actions" className="py-4 px-4 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <button
                           onClick={() => {
                             if (window.confirm(`Are you sure you want to delete query from "${q.name}"?`)) {
@@ -3205,8 +3205,8 @@ export const AdminDashboard = () => {
               </div>
             ) : (
               <div className="overflow-x-auto touch-pan-x">
-                <table className="min-w-[750px] w-full text-left text-xs">
-                  <thead>
+                <table className="min-w-[750px] w-full text-left text-xs max-md:min-w-0 max-md:block">
+                  <thead className="max-md:hidden">
                     <tr className="bg-[#042B1B]/5 border-b border-stone-200 text-[#042B1B] uppercase font-bold tracking-wider">
                       <th className="py-3.5 px-4">Employee Details</th>
                       <th className="py-3.5 px-4">Category & Role</th>
@@ -3217,10 +3217,10 @@ export const AdminDashboard = () => {
                       <th className="py-3.5 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 font-medium">
+                  <tbody className="divide-y divide-stone-100 font-medium max-md:block max-md:divide-y-0">
                     {filteredEmployees.map((emp) => (
-                      <tr key={emp.id} className="hover:bg-stone-50 transition-colors">
-                        <td className="py-4 px-4 font-bold text-[#042B1B]">
+                      <tr key={emp.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
+                        <td data-label="Employee Details" className="py-4 px-4 font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <div className="flex items-center space-x-3">
                             <div className={`w-9 h-9 rounded-xl font-bold flex items-center justify-center shrink-0 ${emp.category === 'Delivery Agent'
                               ? 'bg-blue-100 text-blue-900 border border-blue-200'
@@ -3236,7 +3236,7 @@ export const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td data-label="Category and Role" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide inline-flex items-center space-x-1 border mb-1 ${emp.category === 'Delivery Agent'
                             ? 'bg-blue-50 text-blue-800 border-blue-200'
                             : 'bg-amber-50 text-amber-900 border-amber-200'
@@ -3247,7 +3247,7 @@ export const AdminDashboard = () => {
                           <span className="text-xs font-bold text-[#042B1B] block">{emp.role}</span>
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td data-label="Contact and Address" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <span className="font-bold text-[#042B1B] flex items-center space-x-1 text-xs">
                             <Phone className="w-3 h-3 text-stone-400" />
                             <span>{emp.phone}</span>
@@ -3258,18 +3258,18 @@ export const AdminDashboard = () => {
                           </span>
                         </td>
 
-                        <td className="py-4 px-4 text-stone-700">
+                        <td data-label="Joining Date" className="py-4 px-4 text-stone-700 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <span className="flex items-center space-x-1">
                             <Calendar className="w-3 h-3 text-stone-400" />
                             <span>{emp.joiningDate || '2025-01-01'}</span>
                           </span>
                         </td>
 
-                        <td className="py-4 px-4 font-bold text-[#042B1B]">
+                        <td data-label="Salary per month" className="py-4 px-4 font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           ₹{Number(emp.salary || 0).toLocaleString()}
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td data-label="Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <select
                             value={emp.status || 'Active'}
                             onChange={async (e) => {
@@ -3296,7 +3296,7 @@ export const AdminDashboard = () => {
                           </select>
                         </td>
 
-                        <td className="py-4 px-4 text-right">
+                        <td data-label="Actions" className="py-4 px-4 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <div className="flex items-center justify-end space-x-2">
                             <button
                               onClick={() => setEditingEmp({ ...emp })}
@@ -4312,20 +4312,20 @@ export const AdminDashboard = () => {
                     <tr key={ord.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
 
                       {/* Order ID & Date */}
-                      <td data-label="Order ID and Date" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Order ID and Date" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <span className="font-bold text-[#042B1B] font-mono block">{ord.orderNumber || ord.id}</span>
                         <span className="text-[10px] text-stone-500 block">{ord.orderDate}</span>
                       </td>
 
                       {/* Customer Details */}
-                      <td data-label="Customer Details" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Customer Details" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <span className="font-bold text-[#042B1B] block">{ord.customerName}</span>
                         <span className="text-[10px] text-stone-500 block">{ord.customerEmail}</span>
                         <span className="text-[10px] text-emerald-800 font-mono block">{ord.customerPhone}</span>
                       </td>
 
                       {/* Products */}
-                      <td data-label="Ordered Products" className="py-4 px-4 max-w-xs max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Ordered Products" className="py-4 px-4 max-w-xs max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <div className="space-y-1">
                           {(ord.items || []).map((item, idx) => (
                             <div key={idx} className="mb-1">
@@ -4411,7 +4411,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Total Amount */}
-                      <td data-label="Amount" className="py-4 px-4 font-bold text-[#042B1B] text-sm max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Amount" className="py-4 px-4 font-bold text-[#042B1B] text-sm max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         {refundAdjustments.status === 'ready'
                           ? <OneTimeRefundAmounts order={ord}
                               rows={refundAdjustments.byOrder[ord.id] || []} />
@@ -4419,7 +4419,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Delivery Details */}
-                      <td data-label="Delivery Details" className="py-4 px-4 max-w-xs text-stone-600 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Delivery Details" className="py-4 px-4 max-w-xs text-stone-600 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <span className="block font-bold text-[#042B1B] text-[11px]">{ord.deliverySlot}</span>
                         <span className="block truncate text-[11px]">{ord.address}</span>
                         {ord.instructions && (
@@ -4428,7 +4428,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Payment Status & Toggle */}
-                      <td data-label="Payment" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Payment" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <div className="space-y-1">
                           {(() => {
                             const notCollected = ord.status === 'Cancelled' && ord.paymentStatus === 'Pending';
@@ -4466,7 +4466,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Assigned Agent */}
-                      <td data-label="Assigned Agent" className="py-4 px-4 min-w-[150px] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Assigned Agent" className="py-4 px-4 min-w-[150px] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         {user?.role === 'admin' ? (
                           <OneTimeOrderAgent
                             order={ord}
@@ -4478,7 +4478,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Order Status & Dropdown */}
-                      <td data-label="Order Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Order Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <select
                           value={ord.status || 'Confirmed'}
                           disabled={
@@ -4530,7 +4530,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Action - Modal Details */}
-                      <td data-label="Action" className="py-4 px-4 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
+                      <td data-label="Action" className="py-4 px-4 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <button
                           onClick={() => setSelectedOneTimeOrderDetails(ord)}
                           className="p-2 bg-stone-100 text-[#042B1B] hover:bg-[#042B1B] hover:text-white rounded-xl transition-colors font-bold text-xs inline-flex items-center space-x-1"
