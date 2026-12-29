@@ -17,6 +17,14 @@ const AppContext = createContext(null);
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
+// True when the website runs as the installed app (home screen icon).
+const isInstalledApp = () => {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(display-mode: standalone)').matches
+    || window.matchMedia?.('(display-mode: fullscreen)').matches
+    || window.navigator.standalone === true;
+};
+
 const DEFAULT_DELIVERY_SLOT = '6:30 AM - 8:30 AM';
 
 const generateUuid = () => {
@@ -1723,6 +1731,11 @@ export const AppProvider = ({ children }) => {
       }
 
       if (!user) return;
+
+      // Customers using the installed app stay signed in until they log out.
+      // Admin accounts, and customers on the website in a browser, keep the
+      // 30 minute automatic logout.
+      if (user.role !== 'admin' && isInstalledApp()) return;
 
       idleTimerRef.current =
         setTimeout(
