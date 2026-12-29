@@ -24,6 +24,7 @@ import { API_BASE_URL } from '../lib/apiConfig';
 import AdminOneTimeRefundPreview from '../components/AdminOneTimeRefundPreview';
 import RecordRazorpayRefund from '../components/RecordRazorpayRefund';
 import AdminCodItemRemove, { CancelRequestNote } from '../components/AdminCodItemRemove';
+import AdminExtraDelivery from '../components/AdminExtraDelivery';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -2124,6 +2125,16 @@ export const AdminDashboard = () => {
                                 ? 'Automatic after payment'
                                 : subscription.approvalStatus || 'Pending'}
                             </span>
+                            {subscription.approvalStatus === 'Approved' &&
+                              subscription.billingType === 'postpaid' &&
+                              ['Active', 'Paused'].includes(subscription.status) &&
+                              !['p2', 'p3', 'p5'].includes(subscription.productId) && (
+                                <AdminExtraDelivery
+                                  subscription={subscription}
+                                  showToast={showToast}
+                                  onDone={() => fetchDeliveries?.()}
+                                />
+                              )}
 
                             {subscription.billingType === 'postpaid' &&
                               subscription.planMonths == null &&
