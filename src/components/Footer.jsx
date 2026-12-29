@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Phone, Mail, MapPin, Award, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import InstallAppButton from './InstallAppButton';
 
 export const Footer = () => {
   const { showToast } = useApp();
@@ -152,6 +153,8 @@ export const Footer = () => {
           </div>
 
         </div>
+
+        <InstallAppButton className="mb-6 flex flex-col items-center sm:items-start" />
 
         {/* Bottom Copyright */}
         <div className="pt-6 sm:pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-emerald-200/60 gap-4 text-center sm:text-left">
