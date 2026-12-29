@@ -24,8 +24,8 @@ import { API_BASE_URL } from '../lib/apiConfig';
 import AdminOneTimeRefundPreview from '../components/AdminOneTimeRefundPreview';
 import RecordRazorpayRefund from '../components/RecordRazorpayRefund';
 import AdminCodItemRemove, { CancelRequestNote } from '../components/AdminCodItemRemove';
-import AdminExtraDelivery from '../components/AdminExtraDelivery';
 import OneTimeOrderAgent, { agentName } from '../components/OneTimeOrderAgent';
+import RosterExtraDelivery from '../components/RosterExtraDelivery';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -1681,6 +1681,15 @@ export const AdminDashboard = () => {
             </div>
           </div>
 
+          {user?.role === 'admin' && (
+            <RosterExtraDelivery
+              subscriptions={listedSubscriptions}
+              employees={employees}
+              showToast={showToast}
+              onDone={() => fetchDeliveries?.()}
+            />
+          )}
+
           <div className="overflow-x-auto touch-pan-x">
             <table className="min-w-[750px] w-full text-left text-xs">
               <thead>
@@ -2134,17 +2143,6 @@ export const AdminDashboard = () => {
                                 ? 'Automatic after payment'
                                 : subscription.approvalStatus || 'Pending'}
                             </span>
-                            {subscription.approvalStatus === 'Approved' &&
-                              subscription.billingType === 'postpaid' &&
-                              ['Active', 'Paused'].includes(subscription.status) &&
-                              !['p2', 'p3', 'p5'].includes(subscription.productId) && (
-                                <AdminExtraDelivery
-                                  subscription={subscription}
-                                  employees={employees}
-                                  showToast={showToast}
-                                  onDone={() => fetchDeliveries?.()}
-                                />
-                              )}
 
                             {subscription.billingType === 'postpaid' &&
                               subscription.planMonths == null &&
@@ -4284,6 +4282,7 @@ export const AdminDashboard = () => {
                   <th className="py-3.5 px-4">Amount</th>
                   <th className="py-3.5 px-4">Delivery Details</th>
                   <th className="py-3.5 px-4">Payment</th>
+                  <th className="py-3.5 px-4">Assigned Agent</th>
                   <th className="py-3.5 px-4">Order Status</th>
                   <th className="py-3.5 px-4 text-right">Action</th>
                 </tr>
@@ -4291,7 +4290,7 @@ export const AdminDashboard = () => {
               <tbody className="divide-y divide-stone-100 font-medium">
                 {refundAdjustments.status !== 'ready' && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-2 text-sm text-stone-600">
+                    <td colSpan={9} className="px-4 py-2 text-sm text-stone-600">
                       {refundAdjustments.status === 'error'
                         ? 'Refund details unavailable. Original amounts are shown.'
                         : 'Loading refund details…'}
@@ -4304,7 +4303,7 @@ export const AdminDashboard = () => {
                 )}
                 {filteredOneTimeOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-stone-500">
+                    <td colSpan={9} className="py-12 text-center text-stone-500">
                       No one-time orders match your search filter criteria.
                     </td>
                   </tr>
@@ -4466,6 +4465,18 @@ export const AdminDashboard = () => {
                         </div>
                       </td>
 
+                      {/* Assigned Agent */}
+                      <td className="py-4 px-4 min-w-[150px]">
+                        {user?.role === 'admin' ? (
+                          <OneTimeOrderAgent
+                            order={ord}
+                            employees={employees}
+                            showToast={showToast}
+                            onDone={() => fetchOneTimeOrders?.()}
+                          />
+                        ) : (agentName(employees, ord.assignedEmployeeId) || 'Not assigned')}
+                      </td>
+
                       {/* Order Status & Dropdown */}
                       <td className="py-4 px-4">
                         <select
@@ -4516,14 +4527,6 @@ export const AdminDashboard = () => {
                           <option value="Delivered">Delivered</option>
                           <option value="Cancelled">Cancelled</option>
                         </select>
-                        {user?.role === 'admin' && (
-                          <OneTimeOrderAgent
-                            order={ord}
-                            employees={employees}
-                            showToast={showToast}
-                            onDone={() => fetchOneTimeOrders?.()}
-                          />
-                        )}
                       </td>
 
                       {/* Action - Modal Details */}

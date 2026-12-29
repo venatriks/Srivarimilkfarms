@@ -31,20 +31,19 @@ export default function OneTimeOrderAgent({ order, employees, onDone, showToast 
   }
 
   if (locked) return (
-    <div className="mt-2 text-[11px] text-stone-600">
-      Agent: <strong>{agentName(employees, order.assignedEmployeeId) || 'Not assigned'}</strong>
+    <div className="text-[11px] text-stone-700">
+      <strong>{agentName(employees, order.assignedEmployeeId) || 'Not assigned'}</strong>
     </div>
   );
 
   return (
-    <label className="mt-2 block text-[10px] font-bold uppercase tracking-wider text-stone-500">
-      Delivery agent
+    <label className="block">
       <select
         value={order.assignedEmployeeId || ''}
         disabled={busy}
         onChange={e => change(e.currentTarget.value)}
         aria-label={`Delivery agent for ${order.orderNumber || order.id}`}
-        className={`mt-1 block w-full px-2 py-1 rounded-lg border text-[11px] font-semibold normal-case tracking-normal focus:outline-none ${order.assignedEmployeeId ? 'bg-stone-50 border-stone-300 text-[#042B1B]' : 'bg-amber-50 border-amber-300 text-amber-900'}`}
+        className={`block w-full px-2 py-1 rounded-lg border text-[11px] font-semibold normal-case tracking-normal focus:outline-none ${order.assignedEmployeeId ? 'bg-stone-50 border-stone-300 text-[#042B1B]' : 'bg-amber-50 border-amber-300 text-amber-900'}`}
       >
         <option value="">Not assigned</option>
         {agents.map(e => (
