@@ -1691,8 +1691,8 @@ export const AdminDashboard = () => {
           )}
 
           <div className="overflow-x-auto touch-pan-x">
-            <table className="min-w-[750px] w-full text-left text-xs">
-              <thead>
+            <table className="min-w-[750px] w-full text-left text-xs max-md:min-w-0 max-md:block">
+              <thead className="max-md:hidden">
                 <tr className="bg-[#042B1B]/5 border-b border-stone-200 text-[#042B1B] uppercase font-bold tracking-wider">
                   <th className="py-3.5 px-4">Customer Name</th>
                   <th className="py-3.5 px-4">Delivery Address</th>
@@ -1704,15 +1704,15 @@ export const AdminDashboard = () => {
                   <th className="py-3.5 px-4">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 font-medium">
+              <tbody className="divide-y divide-stone-100 font-medium max-md:block max-md:divide-y-0">
                 {filteredDist.map((item) => (
-                  <tr key={item.id} className="hover:bg-stone-50 transition-colors">
-                    <td className="py-4 px-4 font-bold text-[#042B1B]">
+                  <tr key={item.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
+                    <td data-label="Customer Name" className="py-4 px-4 font-bold text-[#042B1B] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                       {item.customerName}
                       <span className="text-[10px] text-stone-400 block">{item.phone}</span>
                     </td>
-                    <td className="py-4 px-4 text-stone-600 max-w-xs">{item.address}</td>
-                    <td className="py-4 px-4 font-bold text-stone-800">
+                    <td data-label="Delivery Address" className="py-4 px-4 text-stone-600 max-w-xs max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">{item.address}</td>
+                    <td data-label="Order Items" className="py-4 px-4 font-bold text-stone-800 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                       {deliveryProductName(item)} ({item.quantity})
                       {(() => {
                         const plan = subscriptions.find(s => s.id === item.subscriptionId);
@@ -1732,7 +1732,7 @@ export const AdminDashboard = () => {
                         );
                       })()}
                     </td>
-                    <td className="py-4 px-4 text-stone-500">
+                    <td data-label="Delivery Date and Slot" className="py-4 px-4 text-stone-500 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                       <span className="block whitespace-nowrap font-bold text-[#042B1B]">{deliveryDateLabel(item)}</span>
                       {(() => {
                         const isRecurringProduct =
@@ -1774,8 +1774,8 @@ export const AdminDashboard = () => {
                         );
                       })()}
                     </td>
-                    <td className="py-4 px-4 font-bold text-amber-800">{item.bottleReturnCount} Glass Bottles</td>
-                    <td className="py-4 px-4">
+                    <td data-label="Bottle Return" className="py-4 px-4 font-bold text-amber-800 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">{item.bottleReturnCount} Glass Bottles</td>
+                    <td data-label="Assigned Agent" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                       <select
                         value={item.assignedEmployeeId || ''}
                         onChange={async (e) => {
@@ -1823,7 +1823,7 @@ export const AdminDashboard = () => {
                           )}
                       </select>
                     </td>
-                    <td className="py-4 px-4">
+                    <td data-label="Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                       <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getRosterStatus(item) === 'Delivered'
                         ? 'bg-emerald-100 text-emerald-800'
                         : getRosterStatus(item) === 'In Transit'
@@ -1833,7 +1833,7 @@ export const AdminDashboard = () => {
                         {getRosterStatus(item)}
                       </span>
                     </td>
-                    <td className="py-4 px-4">
+                    <td data-label="Actions" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                       <div className="flex items-center gap-2 whitespace-nowrap">
                       <select
                         value={getRosterStatus(item)}
@@ -4273,8 +4273,8 @@ export const AdminDashboard = () => {
 
           {/* Orders Data Table */}
           <div className="overflow-x-auto touch-pan-x">
-            <table className="min-w-[750px] w-full text-left text-xs">
-              <thead>
+            <table className="min-w-[750px] w-full text-left text-xs max-md:min-w-0 max-md:block">
+              <thead className="max-md:hidden">
                 <tr className="bg-[#042B1B]/5 border-b border-stone-200 text-[#042B1B] uppercase font-bold tracking-wider">
                   <th className="py-3.5 px-4">Order ID & Date</th>
                   <th className="py-3.5 px-4">Customer Details</th>
@@ -4287,10 +4287,10 @@ export const AdminDashboard = () => {
                   <th className="py-3.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 font-medium">
+              <tbody className="divide-y divide-stone-100 font-medium max-md:block max-md:divide-y-0">
                 {refundAdjustments.status !== 'ready' && (
                   <tr>
-                    <td colSpan={9} className="px-4 py-2 text-sm text-stone-600">
+                    <td colSpan={9} className="max-md:block px-4 py-2 text-sm text-stone-600">
                       {refundAdjustments.status === 'error'
                         ? 'Refund details unavailable. Original amounts are shown.'
                         : 'Loading refund details…'}
@@ -4303,29 +4303,29 @@ export const AdminDashboard = () => {
                 )}
                 {filteredOneTimeOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-stone-500">
+                    <td colSpan={9} className="max-md:block py-12 text-center text-stone-500">
                       No one-time orders match your search filter criteria.
                     </td>
                   </tr>
                 ) : (
                   filteredOneTimeOrders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-stone-50 transition-colors">
+                    <tr key={ord.id} className="hover:bg-stone-50 transition-colors max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm">
 
                       {/* Order ID & Date */}
-                      <td className="py-4 px-4">
+                      <td data-label="Order ID and Date" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <span className="font-bold text-[#042B1B] font-mono block">{ord.orderNumber || ord.id}</span>
                         <span className="text-[10px] text-stone-500 block">{ord.orderDate}</span>
                       </td>
 
                       {/* Customer Details */}
-                      <td className="py-4 px-4">
+                      <td data-label="Customer Details" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <span className="font-bold text-[#042B1B] block">{ord.customerName}</span>
                         <span className="text-[10px] text-stone-500 block">{ord.customerEmail}</span>
                         <span className="text-[10px] text-emerald-800 font-mono block">{ord.customerPhone}</span>
                       </td>
 
                       {/* Products */}
-                      <td className="py-4 px-4 max-w-xs">
+                      <td data-label="Ordered Products" className="py-4 px-4 max-w-xs max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <div className="space-y-1">
                           {(ord.items || []).map((item, idx) => (
                             <div key={idx} className="mb-1">
@@ -4411,7 +4411,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Total Amount */}
-                      <td className="py-4 px-4 font-bold text-[#042B1B] text-sm">
+                      <td data-label="Amount" className="py-4 px-4 font-bold text-[#042B1B] text-sm max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         {refundAdjustments.status === 'ready'
                           ? <OneTimeRefundAmounts order={ord}
                               rows={refundAdjustments.byOrder[ord.id] || []} />
@@ -4419,7 +4419,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Delivery Details */}
-                      <td className="py-4 px-4 max-w-xs text-stone-600">
+                      <td data-label="Delivery Details" className="py-4 px-4 max-w-xs text-stone-600 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <span className="block font-bold text-[#042B1B] text-[11px]">{ord.deliverySlot}</span>
                         <span className="block truncate text-[11px]">{ord.address}</span>
                         {ord.instructions && (
@@ -4428,7 +4428,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Payment Status & Toggle */}
-                      <td className="py-4 px-4">
+                      <td data-label="Payment" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <div className="space-y-1">
                           {(() => {
                             const notCollected = ord.status === 'Cancelled' && ord.paymentStatus === 'Pending';
@@ -4466,7 +4466,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Assigned Agent */}
-                      <td className="py-4 px-4 min-w-[150px]">
+                      <td data-label="Assigned Agent" className="py-4 px-4 min-w-[150px] max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         {user?.role === 'admin' ? (
                           <OneTimeOrderAgent
                             order={ord}
@@ -4478,7 +4478,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Order Status & Dropdown */}
-                      <td className="py-4 px-4">
+                      <td data-label="Order Status" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <select
                           value={ord.status || 'Confirmed'}
                           disabled={
@@ -4530,7 +4530,7 @@ export const AdminDashboard = () => {
                       </td>
 
                       {/* Action - Modal Details */}
-                      <td className="py-4 px-4 text-right">
+                      <td data-label="Action" className="py-4 px-4 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400">
                         <button
                           onClick={() => setSelectedOneTimeOrderDetails(ord)}
                           className="p-2 bg-stone-100 text-[#042B1B] hover:bg-[#042B1B] hover:text-white rounded-xl transition-colors font-bold text-xs inline-flex items-center space-x-1"
