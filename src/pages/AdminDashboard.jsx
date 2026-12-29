@@ -25,6 +25,7 @@ import AdminOneTimeRefundPreview from '../components/AdminOneTimeRefundPreview';
 import RecordRazorpayRefund from '../components/RecordRazorpayRefund';
 import AdminCodItemRemove, { CancelRequestNote } from '../components/AdminCodItemRemove';
 import AdminExtraDelivery from '../components/AdminExtraDelivery';
+import OneTimeOrderAgent, { agentName } from '../components/OneTimeOrderAgent';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -777,6 +778,7 @@ export const AdminDashboard = () => {
   const [searchQueries, setSearchQueries] = useState('');
   const [searchOneTimeOrders, setSearchOneTimeOrders] = useState('');
   const [oneTimeStatusFilter, setOneTimeStatusFilter] = useState('All');
+  const [oneTimeAgentFilter, setOneTimeAgentFilter] = useState('All');
   const [oneTimePaymentFilter, setOneTimePaymentFilter] = useState('All');
   const [selectedOneTimeOrderDetails, setSelectedOneTimeOrderDetails] = useState(null);
   const [showPrintModal, setShowPrintModal] = useState(false);
@@ -1222,6 +1224,8 @@ export const AdminDashboard = () => {
   const filteredOneTimeOrders = (oneTimeOrders || []).filter(o => {
     const matchesStatus = oneTimeStatusFilter === 'All' || o.status === oneTimeStatusFilter;
     const matchesPayment = oneTimePaymentFilter === 'All' || o.paymentStatus === oneTimePaymentFilter;
+    const matchesAgent = oneTimeAgentFilter === 'All' ||
+      (oneTimeAgentFilter === 'None' ? !o.assignedEmployeeId : o.assignedEmployeeId === oneTimeAgentFilter);
     const itemsText = (o.items || []).map(i => i.name).join(' ');
     const matchesSearch =
       (o.id || '').toLowerCase().includes(searchOneTimeOrders.toLowerCase()) ||
@@ -1231,7 +1235,7 @@ export const AdminDashboard = () => {
       (o.customerPhone || '').includes(searchOneTimeOrders) ||
       (o.address || '').toLowerCase().includes(searchOneTimeOrders.toLowerCase()) ||
       itemsText.toLowerCase().includes(searchOneTimeOrders.toLowerCase());
-    return matchesStatus && matchesPayment && matchesSearch;
+    return matchesStatus && matchesPayment && matchesAgent && matchesSearch;
   });
 
   const deliveryAgentsCount = (employees || []).filter(e => e.category === 'Delivery Agent').length;
@@ -1839,6 +1843,11 @@ export const AdminDashboard = () => {
 
                           const selectedStatus = e.currentTarget.value;
 
+                          if (['In Transit', 'Delivered'].includes(selectedStatus) && !item.assignedEmployeeId) {
+                            showToast('Assign a delivery agent before marking this delivery ' + selectedStatus + '.', 'error');
+                            return;
+                          }
+
                           if (isRecurringProductDelivery(item)) {
                             await changeRecurringDeliveryStatus(item, selectedStatus);
                             return;
@@ -2131,6 +2140,7 @@ export const AdminDashboard = () => {
                               !['p2', 'p3', 'p5'].includes(subscription.productId) && (
                                 <AdminExtraDelivery
                                   subscription={subscription}
+                                  employees={employees}
                                   showToast={showToast}
                                   onDone={() => fetchDeliveries?.()}
                                 />
@@ -4175,6 +4185,20 @@ export const AdminDashboard = () => {
                 <option value="Cancelled">Cancelled</option>
               </select>
 
+              {/* Delivery Agent Filter */}
+              <select
+                value={oneTimeAgentFilter}
+                onChange={(e) => setOneTimeAgentFilter(e.target.value)}
+                aria-label="Filter by delivery agent"
+                className="px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 text-xs font-semibold text-[#042B1B] focus:outline-none"
+              >
+                <option value="All">All Delivery Agents</option>
+                <option value="None">No agent assigned</option>
+                {(employees || []).filter(e => e.category === 'Delivery Agent').map(e => (
+                  <option key={e.id} value={e.id}>{e.name}</option>
+                ))}
+              </select>
+
               {/* Payment Filter */}
               <select
                 value={oneTimePaymentFilter}
@@ -4456,6 +4480,11 @@ export const AdminDashboard = () => {
                             if (user?.role !== 'admin' ||
                                 ['Delivered', 'Cancelled'].includes(ord.status)) return;
 
+                            if (['In Transit', 'Delivered'].includes(nextStatus) && !ord.assignedEmployeeId) {
+                              showToast('Assign a delivery agent before marking this order ' + nextStatus + '.', 'error');
+                              return;
+                            }
+
                             if (nextStatus === 'Cancelled' &&
                                 ord.paymentMethod === 'Razorpay' &&
                                 ord.paymentStatus === 'Paid') {
@@ -4487,6 +4516,14 @@ export const AdminDashboard = () => {
                           <option value="Delivered">Delivered</option>
                           <option value="Cancelled">Cancelled</option>
                         </select>
+                        {user?.role === 'admin' && (
+                          <OneTimeOrderAgent
+                            order={ord}
+                            employees={employees}
+                            showToast={showToast}
+                            onDone={() => fetchOneTimeOrders?.()}
+                          />
+                        )}
                       </td>
 
                       {/* Action - Modal Details */}
@@ -4573,6 +4610,7 @@ export const AdminDashboard = () => {
                 <p className="font-semibold text-stone-800">{selectedOneTimeOrderDetails.address}</p>
                 <div className="flex justify-between text-stone-600 pt-1 border-t border-stone-200 text-[11px]">
                   <span>Slot: <strong>{selectedOneTimeOrderDetails.deliverySlot}</strong></span>
+                  <span>Delivery agent: <strong>{agentName(employees, selectedOneTimeOrderDetails.assignedEmployeeId) || 'Not assigned'}</strong></span>
                   {selectedOneTimeOrderDetails.instructions && (
                     <span>Note: <em className="text-amber-900">{selectedOneTimeOrderDetails.instructions}</em></span>
                   )}

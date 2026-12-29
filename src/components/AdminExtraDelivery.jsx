@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
+import { activeDeliveryAgents } from './OneTimeOrderAgent';
 
 const SLOTS = ['6:30 AM - 8:30 AM', '6:30 PM - 8:00 PM'];
 
@@ -19,7 +20,7 @@ const validQuantity = value =>
 // Adds an extra delivery to a postpaid milk or curd subscription, for example when the customer
 // asked for one on a day the plan would not deliver. A delivery marked as already delivered takes
 // the stock out and counts in the postpaid bill. The plan's own schedule does not change.
-export default function AdminExtraDelivery({ subscription, onDone, showToast }) {
+export default function AdminExtraDelivery({ subscription, employees, onDone, showToast }) {
   const today = istToday();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(today);
@@ -27,13 +28,14 @@ export default function AdminExtraDelivery({ subscription, onDone, showToast }) 
     ? subscription.deliverySlot : SLOTS[0]);
   const [qty, setQty] = useState(String(subscription.quantity ?? ''));
   const [delivered, setDelivered] = useState(false);
+  const [agent, setAgent] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const isPast = date < today;
   const max = Number(subscription.quantity) || 0;
   const valid = date >= shiftDate(today, -7) && date <= shiftDate(today, 7) &&
-    validQuantity(qty) && Number(qty) <= max && (!isPast || delivered);
+    validQuantity(qty) && Number(qty) <= max && (!isPast || delivered) && agent;
 
   async function save() {
     if (busy || !valid) return;
@@ -45,7 +47,8 @@ export default function AdminExtraDelivery({ subscription, onDone, showToast }) 
         p_delivery_date: date,
         p_delivery_slot: slot,
         p_quantity: Number(qty),
-        p_already_delivered: delivered
+        p_already_delivered: delivered,
+        p_assigned_employee_id: agent
       });
       if (rpcError) throw rpcError;
       showToast?.(delivered
@@ -61,9 +64,9 @@ export default function AdminExtraDelivery({ subscription, onDone, showToast }) 
   }
 
   if (!open) return (
-    <button type="button" onClick={() => { setDate(today); setDelivered(false); setError(''); setOpen(true); }}
-      className="text-xs font-semibold text-blue-700 hover:underline">
-      Add extra delivery
+    <button type="button" onClick={() => { setDate(today); setDelivered(false); setAgent(''); setError(''); setOpen(true); }}
+      className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold shadow-sm hover:bg-emerald-800">
+      + Add extra delivery
     </button>
   );
 
@@ -96,6 +99,17 @@ export default function AdminExtraDelivery({ subscription, onDone, showToast }) 
           <input type="number" min="0.001" step="0.001" max={max} value={qty} disabled={busy}
             onChange={e => setQty(e.target.value)} className="block w-32 rounded border p-2" />
         </label>
+        <label className="block">Delivery agent
+          <select value={agent} onChange={e => setAgent(e.target.value)} disabled={busy} className="block w-full rounded border p-2">
+            <option value="">Choose a delivery agent</option>
+            {activeDeliveryAgents(employees).filter(e => e.status === 'Active').map(e => (
+              <option key={e.id} value={e.id}>{e.name}</option>
+            ))}
+          </select>
+        </label>
+        {!activeDeliveryAgents(employees).some(e => e.status === 'Active') && (
+          <p role="alert" className="text-amber-800">No active delivery agent yet. Add one under Employees first.</p>
+        )}
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={delivered} disabled={busy || isPast}
             onChange={e => setDelivered(e.target.checked)} className="mt-1" />

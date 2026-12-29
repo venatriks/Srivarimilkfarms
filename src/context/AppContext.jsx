@@ -1240,6 +1240,8 @@ export const AppProvider = ({ children }) => {
               order.address,
             deliverySlot:
               order.delivery_slot,
+            assignedEmployeeId:
+              order.assigned_employee_id || null,
             instructions:
               order.instructions ||
               '',
