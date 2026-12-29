@@ -3,6 +3,17 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// iPhone zooms the page when a small form field is tapped. maximum-scale stops that
+// automatic zoom; iPhone still lets people pinch to zoom. Android is left unchanged.
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+if (isIos) {
+  const viewport = document.querySelector('meta[name="viewport"]')
+  if (viewport && !/maximum-scale/.test(viewport.content)) {
+    viewport.content = `${viewport.content}, maximum-scale=1`
+  }
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
