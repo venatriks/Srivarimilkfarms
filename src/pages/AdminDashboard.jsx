@@ -1834,17 +1834,7 @@ export const AdminDashboard = () => {
                       </span>
                     </td>
                     <td className="py-4 px-4">
-                      <div className="flex items-center gap-2">
-                        {!isDeliveryLocked(item) && (
-                          <button
-                            type="button"
-                            onClick={() => openDeliveryEditor(item)}
-                            className="px-2 py-1 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold"
-                          >
-                            Edit
-                          </button>
-                        )}
-                      </div>
+                      <div className="flex items-center gap-2 whitespace-nowrap">
                       <select
                         value={getRosterStatus(item)}
                         onChange={async (e) => {
@@ -1898,6 +1888,16 @@ export const AdminDashboard = () => {
                           <option value="Cancelled">Cancelled</option>
                         )}
                       </select>
+                        {!isDeliveryLocked(item) && (
+                          <button
+                            type="button"
+                            onClick={() => openDeliveryEditor(item)}
+                            className="px-2.5 py-1 rounded-lg border border-emerald-800 text-emerald-800 bg-white text-[11px] font-semibold hover:bg-emerald-50"
+                          >
+                            Edit
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
