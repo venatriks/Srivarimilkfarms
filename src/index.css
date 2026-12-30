@@ -38,6 +38,11 @@
     font-size: 15px;
   }
 
+  /* Long words, emails and IDs wrap instead of pushing the page sideways. */
+  #root {
+    overflow-wrap: anywhere;
+  }
+
   /* Keep form fields inside their card. iPhone gives date and time fields a fixed width otherwise. */
   input,
   select,

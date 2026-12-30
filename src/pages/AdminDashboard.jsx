@@ -3150,7 +3150,7 @@ export const AdminDashboard = () => {
 
             {/* Sub-Category Filter Bar & Search */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-              <div className="flex space-x-2 w-full sm:w-auto overflow-x-auto pb-1">
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto pb-1">
                 <button
                   onClick={() => setEmpCategoryFilter('All')}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${empCategoryFilter === 'All'
@@ -3459,7 +3459,7 @@ export const AdminDashboard = () => {
               <span>Database Audit Log Stream</span>
             </h3>
 
-            <div className="bg-stone-900 text-emerald-400 p-4 rounded-2xl font-mono text-xs max-h-60 overflow-y-auto space-y-2">
+            <div className="bg-stone-900 text-emerald-400 p-4 rounded-2xl font-mono text-xs max-h-60 overflow-y-auto overflow-x-hidden space-y-2 [overflow-wrap:anywhere]">
               {dbLogs.map((log) => (
                 <div key={log.id} className="flex space-x-3 border-b border-stone-800 pb-1">
                   <span className="text-stone-500 shrink-0">[{log.timestamp}]</span>
@@ -3800,8 +3800,35 @@ export const AdminDashboard = () => {
                 </div>
               </div>
 
+              {/* Roster on phones: one card per drop. The table below is used on larger screens and when printing. */}
+              <div className="sm:hidden print:hidden space-y-2">
+                {manifestDeliveries.length === 0 && (
+                  <p className="text-xs text-stone-500 text-center py-4">No deliveries for this date.</p>
+                )}
+                {manifestDeliveries.map((item, idx) => (
+                  <div key={item.id} className="rounded-xl border border-stone-300 p-3 text-xs space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <strong className="text-stone-900 block">{idx + 1}. {item.customerName}</strong>
+                        <span className="text-[11px] text-stone-600">{item.phone}</span>
+                      </div>
+                      <span className="shrink-0 text-[10px] font-bold text-stone-500 uppercase">{item.status}</span>
+                    </div>
+                    <p className="text-stone-800 leading-snug">{item.address}</p>
+                    <p className="font-bold text-[#042B1B]">{deliveryProductName(item)} ({item.quantity})</p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-700">
+                      <span>{item.deliverySlot}</span>
+                      <span>Agent: {item.assignedEmployeeId
+                        ? employees.find(employee => employee.id === item.assignedEmployeeId)?.name || 'Employee Unavailable'
+                        : 'Not Assigned'}</span>
+                      <span>Bottles returned: {item.bottleReturnCount}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               {/* Roster Table */}
-              <div className="overflow-x-auto touch-pan-x">
+              <div className="hidden sm:block print:block overflow-x-auto touch-pan-x">
                 <table className="min-w-[650px] w-full text-left text-xs border-collapse border border-stone-300">
                   <thead>
                     <tr className="bg-[#042B1B] text-white uppercase text-[10px] font-bold">
@@ -3865,7 +3892,7 @@ export const AdminDashboard = () => {
       {/* ADD EMPLOYEE MODAL */}
       {showAddEmpModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-stone-200 space-y-4 sm:space-y-6 my-auto max-h-[92vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-stone-200 space-y-4 sm:space-y-6 my-auto max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-stone-100 pb-4">
               <div className="space-y-0.5">
                 <h3 className="font-serif-display text-xl font-bold text-[#042B1B] flex items-center space-x-2">
@@ -4003,7 +4030,7 @@ export const AdminDashboard = () => {
       {/* EDIT EMPLOYEE MODAL */}
       {editingEmp && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-stone-200 space-y-4 sm:space-y-6 my-auto max-h-[92vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-stone-200 space-y-4 sm:space-y-6 my-auto max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-stone-100 pb-4">
               <div className="space-y-0.5">
                 <h3 className="font-serif-display text-xl font-bold text-[#042B1B] flex items-center space-x-2">
@@ -4563,7 +4590,7 @@ export const AdminDashboard = () => {
 
       {selectedOneTimeOrderDetails && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-[#DFB33F]/30 space-y-4 sm:space-y-6 relative my-auto max-h-[92vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-[#DFB33F]/30 space-y-4 sm:space-y-6 relative my-auto max-h-[92dvh] overflow-y-auto">
             <button
               onClick={() => setSelectedOneTimeOrderDetails(null)}
               className="absolute top-4 right-4 text-stone-400 hover:text-stone-700 p-1 rounded-full hover:bg-stone-100"
