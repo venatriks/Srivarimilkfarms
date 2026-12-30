@@ -43,6 +43,14 @@
     overflow-wrap: anywhere;
   }
 
+  /* Tick boxes keep their size next to long text instead of being squeezed. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    flex-shrink: 0;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+  }
+
   /* Keep form fields inside their card. iPhone gives date and time fields a fixed width otherwise. */
   input,
   select,

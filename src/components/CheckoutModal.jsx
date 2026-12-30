@@ -1477,12 +1477,12 @@ export const CheckoutModal = () => {
 
 
               {cart.some(item => item.buyType !== 'subscription') && (
-                <label className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-[#0F3E2E]">
+                <label className="flex items-start gap-3 rounded-xl border-2 border-green-300 bg-green-50 p-3 text-sm text-[#0F3E2E] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={whatsappConsent}
                     onChange={e => setWhatsappConsent(e.target.checked)}
-                    className="mt-1 accent-green-800"
+                    className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-green-800"
                   />
                   <span>
                     I agree to receive order, payment and delivery
@@ -1509,7 +1509,7 @@ export const CheckoutModal = () => {
                           e.target.checked
                         )
                       }
-                      className="mt-1 accent-green-800"
+                      className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-green-800"
                     />
 
                     <span>
@@ -2168,13 +2168,13 @@ export const CheckoutModal = () => {
 
 
           {/* Required Terms of Service acceptance */}
-          <label className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-3 text-xs text-[#0F3E2E]">
+          <label className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-3 text-sm text-[#0F3E2E] cursor-pointer">
             <input
               type="checkbox"
               required
               checked={termsAccepted}
               onChange={(event) => setTermsAccepted(event.target.checked)}
-              className="mt-0.5 accent-[#0F3E2E]"
+              className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer accent-[#0F3E2E]"
             />
             <span>
               I have read and agree to the{' '}
