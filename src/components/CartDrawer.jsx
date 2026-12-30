@@ -2,6 +2,7 @@ import { calculatePack, packLabel } from '../lib/productPacks.mjs';
 import React from 'react';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useNavigate } from 'react-router-dom';
 
 export const CartDrawer = () => {
   const {
@@ -14,6 +15,7 @@ export const CartDrawer = () => {
     products,
     setCheckoutOpen
   } = useApp();
+  const navigate = useNavigate();
 
   if (!cartOpen) return null;
 
@@ -84,7 +86,7 @@ export const CartDrawer = () => {
                   Explore our pure A2 Desi Cow milk, Vedic Bilona Ghee, fresh paneer & clay pot curd!
                 </p>
                 <button
-                  onClick={() => setCartOpen(false)}
+                  onClick={() => { setCartOpen(false); navigate('/products'); }}
                   className="px-6 py-2.5 bg-[#042B1B] text-white text-xs font-bold rounded-full uppercase tracking-wider hover:bg-[#0B422B] transition-all shadow-md"
                 >
                   Browse Products
