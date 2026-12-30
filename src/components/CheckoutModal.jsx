@@ -1226,7 +1226,7 @@ export const CheckoutModal = () => {
 
 
 
-          <div className="flex items-center space-x-2 text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="flex items-center space-x-2 pr-10 text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-1">
 
             <Sparkles className="w-4 h-4" />
 
