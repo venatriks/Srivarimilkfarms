@@ -3943,12 +3943,11 @@ export const AppProvider = ({ children }) => {
       }
     }
 
-    const { data, error } = await supabase
-      .from('deliveries')
-      .update({ assigned_employee_id: selectedEmployeeId })
-      .eq('id', deliveryId)
-      .select('id, assigned_employee_id')
-      .single();
+    // Saved through an admin-only database function; a direct table update is refused in production.
+    const { data, error } = await supabase.rpc('smf_admin_set_delivery_agent', {
+      p_delivery_id: deliveryId,
+      p_employee_id: selectedEmployeeId
+    });
 
     if (error) {
       console.error('Delivery agent assignment failed:', error);
