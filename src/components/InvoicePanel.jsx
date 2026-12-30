@@ -283,7 +283,7 @@ export function OrderConfirmation({
       <div className="bg-[#FDFBF7] rounded-3xl max-w-lg
                       w-full shadow-2xl border
                       border-[#D4AF37]/40 overflow-hidden
-                      max-h-[94vh] overflow-y-auto">
+                      max-h-[92dvh] overflow-y-auto">
 
         <div className="bg-[#0F3E2E] text-white
                         p-6 text-center">

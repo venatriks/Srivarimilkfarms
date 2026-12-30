@@ -1199,7 +1199,7 @@ export const CheckoutModal = () => {
 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto">
 
-      <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full max-h-[94vh] sm:max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#D4AF37]/40 relative my-auto">
+      <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-[#D4AF37]/40 relative my-auto">
 
 
 

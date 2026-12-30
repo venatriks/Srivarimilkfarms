@@ -1911,7 +1911,7 @@ export const AdminDashboard = () => {
       {/* Delivery Details Editor */}
       {editingDelivery && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+          <div className="bg-white rounded-2xl w-full max-w-xl max-h-[90dvh] overflow-y-auto p-6 space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-xl font-bold text-[#042B1B]">
                 Edit Delivery
@@ -3699,16 +3699,16 @@ export const AdminDashboard = () => {
       {/* PRINT DISPATCH MANIFEST MODAL & PREVIEW */}
       {showPrintModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in overflow-y-auto">
-          <div className="bg-[#FBF9F3] rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-[#DFB33F]/40 my-auto max-h-[94vh] flex flex-col">
+          <div className="bg-[#FBF9F3] rounded-3xl max-w-4xl w-full min-w-0 overflow-hidden shadow-2xl border border-[#DFB33F]/40 my-auto max-h-[94dvh] flex flex-col">
 
             {/* Modal Header */}
-            <div className="bg-[#042B1B] text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#DFB33F]/30 print:hidden shrink-0">
-              <div className="flex items-center space-x-3">
+            <div className="relative bg-[#042B1B] text-white p-4 pr-14 sm:p-6 sm:pr-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#DFB33F]/30 print:hidden shrink-0">
+              <div className="flex items-center space-x-3 min-w-0">
                 <div className="w-10 h-10 rounded-full overflow-hidden border border-[#DFB33F] bg-white shrink-0">
                   <img src={`${import.meta.env.BASE_URL}images/logo_Main.webp`} alt="Srivari Logo" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="font-serif-display text-xl font-bold">6:30 AM Dispatch Manifest Preview</h3>
+                  <h3 className="font-serif-display text-lg sm:text-xl font-bold leading-tight">6:30 AM Dispatch Manifest Preview</h3>
                   <p className="text-xs text-emerald-200">Official Daily Delivery Roster Sheet for Delivery Boys</p>
                 </div>
               </div>
@@ -3724,7 +3724,8 @@ export const AdminDashboard = () => {
 
                 <button
                   onClick={() => setShowPrintModal(false)}
-                  className="p-2 rounded-full hover:bg-white/10 text-emerald-200 hover:text-white transition-colors"
+                  aria-label="Close manifest preview"
+                  className="absolute top-3 right-3 sm:static p-2 rounded-full bg-white/10 sm:bg-transparent hover:bg-white/10 text-emerald-200 hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3748,13 +3749,13 @@ export const AdminDashboard = () => {
             </div>
 
             {/* PRINTABLE DISPATCH SHEET DOCUMENT */}
-            <div id="printable-dispatch-sheet" className="p-8 bg-white text-stone-900 space-y-6">
+            <div id="printable-dispatch-sheet" className="p-4 sm:p-8 bg-white text-stone-900 space-y-6 overflow-y-auto min-h-0 flex-1">
 
-              <div className="border-b-2 border-[#042B1B] pb-4 flex flex-row items-start justify-between">
+              <div className="border-b-2 border-[#042B1B] pb-4 flex flex-col sm:flex-row items-start justify-between gap-3">
                 <div className="flex items-center space-x-4">
-                  <img src={`${import.meta.env.BASE_URL}images/logo_Main.webp`} alt="Srivari Milk Farms Logo" className="w-16 h-16 object-cover rounded-full border border-amber-500" />
+                  <img src={`${import.meta.env.BASE_URL}images/logo_Main.webp`} alt="Srivari Milk Farms Logo" className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 object-cover rounded-full border border-amber-500" />
                   <div>
-                    <h1 className="text-2xl font-bold text-[#042B1B] tracking-tight font-serif-display">
+                    <h1 className="text-xl sm:text-2xl font-bold text-[#042B1B] tracking-tight font-serif-display">
                       SRIVARI MILK FARMS
                     </h1>
                     <p className="text-xs font-semibold text-amber-800">
@@ -3769,7 +3770,7 @@ export const AdminDashboard = () => {
                   </div>
                 </div>
 
-                <div className="text-right text-xs">
+                <div className="sm:text-right text-xs">
                   <div className="inline-block px-3 py-1 bg-[#042B1B] text-white font-bold rounded uppercase tracking-wider mb-1">
                     6:30 AM Delivery Roster
                   </div>
@@ -3780,7 +3781,7 @@ export const AdminDashboard = () => {
               </div>
 
               {/* Summary Bar */}
-              <div className="grid grid-cols-4 gap-4 p-3 bg-stone-100 rounded-xl border border-stone-300 text-center text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-3 bg-stone-100 rounded-xl border border-stone-300 text-center text-xs">
                 <div>
                   <span className="text-stone-500 block text-[10px] uppercase font-bold">Total Drops</span>
                   <span className="font-bold text-base text-[#042B1B]">{manifestDeliveries.length} Drops</span>

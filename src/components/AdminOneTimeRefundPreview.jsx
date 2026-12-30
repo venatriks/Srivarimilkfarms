@@ -219,7 +219,7 @@ export default function AdminOneTimeRefundPreview({ orderId, productId, refundId
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4"
       role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 text-sm shadow-2xl space-y-2">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 text-sm shadow-2xl space-y-2">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-[#042B1B]">Cancel item and refund</h3>
