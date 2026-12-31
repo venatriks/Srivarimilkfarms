@@ -23,12 +23,14 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { getRecurringPaymentStatus } from '../lib/recurringPaymentStatus';
 import { createSubscriptionPaymentOrder } from '../lib/subscriptionPayment';
 import { openSubscriptionRazorpay } from '../lib/razorpayCheckout';
+import { istDate } from '../lib/istDate';
 
 const formatDate = (value) => {
   if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return String(value);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return date.toISOString().split('T')[0];
+  return istDate(date);
 };
 
 const getUnitLabel = (product) => {

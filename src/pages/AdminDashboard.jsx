@@ -26,6 +26,7 @@ import RecordRazorpayRefund from '../components/RecordRazorpayRefund';
 import AdminCodItemRemove, { CancelRequestNote } from '../components/AdminCodItemRemove';
 import OneTimeOrderAgent, { agentName } from '../components/OneTimeOrderAgent';
 import RosterExtraDelivery from '../components/RosterExtraDelivery';
+import { istDate, istDateTime, istDisplayDate } from '../lib/istDate';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -814,7 +815,7 @@ export const AdminDashboard = () => {
     role: '',
     category: 'Delivery Agent',
     address: '',
-    joiningDate: new Date().toISOString().split('T')[0],
+    joiningDate: istDate(),
     salary: '',
     status: 'Active'
   });
@@ -1269,7 +1270,7 @@ export const AdminDashboard = () => {
       role: '',
       category: 'Delivery Agent',
       address: '',
-      joiningDate: new Date().toISOString().split('T')[0],
+      joiningDate: istDate(),
       salary: '',
       status: 'Active'
     });
@@ -2916,7 +2917,7 @@ export const AdminDashboard = () => {
                           className="border-t border-stone-200 hover:bg-[#FBF9F3] max-md:block max-md:mb-3 max-md:rounded-2xl max-md:border max-md:border-stone-200 max-md:bg-white max-md:px-4 max-md:py-2 max-md:shadow-sm"
                         >
                           <td data-label="Date" className="px-4 py-3 whitespace-nowrap max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
-                            {new Date(movement.created_at).toLocaleString('en-IN')}
+                            {istDateTime(movement.created_at)}
                           </td>
 
                           <td data-label="Product" className="px-4 py-3 font-semibold max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
@@ -3034,7 +3035,7 @@ export const AdminDashboard = () => {
                       </td>
                       <td data-label="Subject and Date" className="py-4 px-4 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         <span className="font-bold text-[#042B1B] block">{q.subject}</span>
-                        <span className="text-[10px] text-stone-400">{new Date(q.created_at || Date.now()).toLocaleDateString()}</span>
+                        <span className="text-[10px] text-stone-400">{istDisplayDate(q.created_at || Date.now())}</span>
                       </td>
                       <td data-label="Message" className="py-4 px-4 text-stone-700 max-w-sm whitespace-pre-line leading-relaxed bg-stone-50/50 rounded-xl p-3 border border-stone-100 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                         {q.message}

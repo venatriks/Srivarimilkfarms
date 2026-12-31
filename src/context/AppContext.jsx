@@ -12,6 +12,7 @@ import React, {
 
 import { useNavigate } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { istDate, istDateTime } from '../lib/istDate';
 
 const AppContext = createContext(null);
 
@@ -568,9 +569,7 @@ export const AppProvider = ({ children }) => {
                 data.description,
               timestamp:
                 data.timestamp
-                  ? new Date(
-                    data.timestamp
-                  ).toLocaleString()
+                  ? istDateTime(data.timestamp)
                   : ''
             },
             ...prev
@@ -1407,9 +1406,7 @@ export const AppProvider = ({ children }) => {
               log.description,
             timestamp:
               log.timestamp
-                ? new Date(
-                  log.timestamp
-                ).toLocaleString()
+                ? istDateTime(log.timestamp)
                 : ''
           })
         )
@@ -2024,9 +2021,7 @@ export const AppProvider = ({ children }) => {
           packSize: pack?.size ?? null,
           packCount: pack?.count ?? null,
           startDate:
-            new Date()
-              .toISOString()
-              .split('T')[0],
+            istDate(),
           bottleType:
             'glass'
         }
@@ -4347,9 +4342,7 @@ export const AppProvider = ({ children }) => {
 
         joining_date:
           empData.joiningDate ||
-          new Date()
-            .toISOString()
-            .split('T')[0],
+          istDate(),
 
         salary:
           Number(empData.salary),
@@ -4682,9 +4675,7 @@ export const AppProvider = ({ children }) => {
       link.href = url;
 
       link.download =
-        `srivari_database_backup_${new Date()
-          .toISOString()
-          .split('T')[0]}.json`;
+        `srivari_database_backup_${istDate()}.json`;
 
       link.click();
 
