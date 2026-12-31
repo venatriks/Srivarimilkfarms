@@ -24,6 +24,7 @@ import { getRecurringPaymentStatus } from '../lib/recurringPaymentStatus';
 import { createSubscriptionPaymentOrder } from '../lib/subscriptionPayment';
 import { openSubscriptionRazorpay } from '../lib/razorpayCheckout';
 import { istDate } from '../lib/istDate';
+import SrivariCoins from '../components/SrivariCoins';
 
 const formatDate = (value) => {
   if (!value) return '';
@@ -119,7 +120,7 @@ export const CustomerDashboard = () => {
   const navigate = useNavigate();
   const [accountSection, setAccountSection] = useState(() => {
     const hash = window.location.hash.replace('#', '');
-    return ['orders', 'invoices', 'profile'].includes(hash) ? hash : 'subscriptions';
+    return ['orders', 'invoices', 'profile', 'coins'].includes(hash) ? hash : 'subscriptions';
   });
 
   const {
@@ -443,6 +444,7 @@ export const CustomerDashboard = () => {
           ['subscriptions', 'My Subscriptions'],
           ['orders', 'My Orders'],
           ['invoices', 'Invoices & Receipts'],
+          ['coins', 'Srivari Coins'],
           ['profile', 'My Profile']
         ].map(([key, label]) => (
           <button
@@ -462,6 +464,7 @@ export const CustomerDashboard = () => {
       {accountSection === 'orders' && <CustomerOrders key={'my-orders-' + user.id} />}
       {accountSection === 'invoices' && <InvoicesAndReceipts key={'my-invoices-' + user.id} />}
       {accountSection === 'profile' && <CustomerProfile key={'my-profile-' + user.id} />}
+      {accountSection === 'coins' && <SrivariCoins key={'my-coins-' + user.id} />}
       {accountSection === 'subscriptions' && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN */}
@@ -1032,40 +1035,20 @@ export const CustomerDashboard = () => {
 
         {/* RIGHT COLUMN */}
         <div className="space-y-6">
-          {/* Wallet */}
-          <div className="bg-white p-6 rounded-3xl border border-[#0F3E2E]/10 shadow-md space-y-4">
+          {/* Srivari Coins */}
+          <div className="bg-white p-6 rounded-3xl border border-[#0F3E2E]/10 shadow-md space-y-3">
             <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E] flex items-center space-x-2">
               <Wallet className="w-5 h-5 text-[#D4AF37]" />
-              <span>Recharge Srivari Wallet</span>
+              <span>Srivari Coins</span>
             </h3>
-
-            <div className="grid grid-cols-3 gap-2">
-              {[500, 1000, 2000].map((amount) => (
-                <button
-                  key={amount}
-                  type="button"
-                  onClick={() => setSelectedRecharge(amount)}
-                  className={`py-2 rounded-xl text-xs font-bold transition-all ${selectedRecharge === amount
-                    ? 'bg-[#0F3E2E] text-white shadow-sm'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                    }`}
-                >
-                  +₹{amount}
-                </button>
-              ))}
-            </div>
-
+            <p className="text-xs text-stone-600">Earn coins on every delivered day of a prepaid subscription and use them on milk and curd.</p>
             <button
               type="button"
-              onClick={handleRecharge}
+              onClick={() => setAccountSection('coins')}
               className="w-full py-3 bg-[#D4AF37] text-[#0F3E2E] rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-amber-400 transition-all shadow-md"
             >
-              Add ₹{selectedRecharge} to Wallet
+              View my coins
             </button>
-
-            <p className="text-[11px] text-stone-500 text-center">
-              Current wallet balance: ₹{walletAmount.toFixed(0)}
-            </p>
           </div>
 
           {/* Delivery note */}

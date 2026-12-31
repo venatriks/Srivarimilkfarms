@@ -16,7 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ShieldAlert, Milk, Truck, Package, Plus, Edit, Check, Database,
   DollarSign, Users, AlertCircle, Search, Printer, Sparkles, CheckCircle, X, MapPin, Phone, Calendar,
-  Download, Upload, RefreshCw, Trash2, UserPlus, Lock, Key, Activity, LogIn, ArrowLeft, MessageSquare, Briefcase, UserCheck, ShoppingBag, Eye, CreditCard, Tag, Filter
+  Download, Upload, RefreshCw, Trash2, UserPlus, Lock, Key, Activity, LogIn, ArrowLeft, MessageSquare, Briefcase, UserCheck, ShoppingBag, Eye, CreditCard, Tag, Filter, Coins
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
@@ -27,6 +27,7 @@ import AdminCodItemRemove, { CancelRequestNote } from '../components/AdminCodIte
 import OneTimeOrderAgent, { agentName } from '../components/OneTimeOrderAgent';
 import RosterExtraDelivery from '../components/RosterExtraDelivery';
 import { istDate, istDateTime, istDisplayDate } from '../lib/istDate';
+import AdminCoins from '../components/AdminCoins';
 
 const formatRefundMoney = (paise) =>
   new Intl.NumberFormat('en-IN', {
@@ -798,7 +799,7 @@ export const AdminDashboard = () => {
     role: 'customer',
     phone: '+91 ',
     address: '',
-    walletBalance: 1500
+    walletBalance: 0
   });
 
   // Employees State & Filters
@@ -1170,7 +1171,7 @@ export const AdminDashboard = () => {
       return;
     }
     addDbUser(newUser);
-    setNewUser({ name: '', email: '', role: 'customer', phone: '+91 ', address: '', walletBalance: 1500 });
+    setNewUser({ name: '', email: '', role: 'customer', phone: '+91 ', address: '', walletBalance: 0 });
   };
 
   const handleFileUpload = (e) => {
@@ -1626,12 +1627,24 @@ export const AdminDashboard = () => {
             <span className="truncate">Refunds to Process</span>
           </button>
 
+          <button
+            onClick={() => setActiveTab('coins')}
+            className={`py-3 px-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-center shadow-xs border ${activeTab === 'coins'
+              ? 'bg-[#042B1B] text-white border-[#042B1B] shadow-md'
+              : 'bg-white text-stone-700 hover:bg-stone-100 border-stone-200/70'
+              }`}
+          >
+            <Coins className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
+            <span className="truncate">Srivari Coins</span>
+          </button>
+
         </div>
       </div>
 
 
       {activeTab === 'promotions' && <AdminPromotions />}
       {activeTab === 'refunds' && <RefundsToProcess users={dbUsers} products={products} showToast={showToast} />}
+      {activeTab === 'coins' && <AdminCoins users={dbUsers} showToast={showToast} />}
 
       {activeTab === 'whatsapp' && (
         <>
@@ -2236,15 +2249,6 @@ export const AdminDashboard = () => {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="text-stone-600 font-medium">Initial Wallet (₹)</label>
-                    <input
-                      type="number"
-                      value={newUser.walletBalance}
-                      onChange={(e) => setNewUser({ ...newUser, walletBalance: Number(e.target.value) })}
-                      className="w-full p-2.5 bg-stone-50 rounded-xl border border-stone-300 font-bold text-[#042B1B]"
-                    />
-                  </div>
                 </div>
 
                 <div>
@@ -2302,7 +2306,6 @@ export const AdminDashboard = () => {
                     <tr className="bg-[#042B1B]/5 border-b border-stone-200 text-[#042B1B] uppercase font-bold tracking-wider">
                       <th className="py-3 px-3">User Details</th>
                       <th className="py-3 px-3">Role</th>
-                      <th className="py-3 px-3">Wallet</th>
                       <th className="py-3 px-3">Address</th>
                       <th className="py-3 px-3 text-right">Actions</th>
                     </tr>
@@ -2320,14 +2323,6 @@ export const AdminDashboard = () => {
                             }`}>
                             {u.role}
                           </span>
-                        </td>
-                        <td data-label="Wallet" className="py-3 px-3 max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
-                          <input
-                            type="number"
-                            value={u.walletBalance}
-                            onChange={(e) => updateDbUser(u.id, { walletBalance: Number(e.target.value) })}
-                            className="w-20 px-2 py-1 bg-stone-100 border border-stone-300 rounded font-bold text-[#042B1B]"
-                          />
                         </td>
                         <td data-label="Address" className="py-3 px-3 text-stone-600 max-w-xs truncate max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">{u.address}</td>
                         <td data-label="Actions" className="py-3 px-3 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">

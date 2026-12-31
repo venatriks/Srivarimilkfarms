@@ -1926,75 +1926,11 @@ export const CheckoutModal = () => {
 
 
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
 
 
-                {/* Wallet */}
-
-                <label
-
-                  className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between ${!user
-
-                    ? 'opacity-50 cursor-not-allowed bg-stone-100 border-stone-200'
-
-                    : paymentMethod === 'wallet'
-
-                      ? 'bg-[#0F3E2E]/10 border-[#0F3E2E] shadow-sm cursor-pointer'
-
-                      : 'bg-white border-stone-200 hover:border-stone-300 cursor-pointer'
-
-                    }`}
-
-                >
-
-                  <div className="flex items-center justify-between">
-
-
-
-                    <span className="text-xs font-bold text-[#0F3E2E]">
-
-                      Srivari Wallet
-
-                    </span>
-
-
-
-                    <input
-
-                      type="radio"
-
-                      name="pay"
-
-                      disabled
-
-                      checked={false}
-
-                      className="accent-[#0F3E2E]"
-
-                    />
-
-                  </div>
-
-                  <span className="text-[11px] text-emerald-800 font-semibold mt-2">
-
-                    Wallet payment coming soon
-
-                  </span>
-
-
-
-                  <span className="text-[11px] text-emerald-800 font-semibold mt-2">
-
-                    {user
-
-                      ? `Balance: ₹${user.walletBalance || 0}`
-
-                      : 'Requires Customer Login'}
-
-                  </span>
-
-                </label>
+                
 
 
 

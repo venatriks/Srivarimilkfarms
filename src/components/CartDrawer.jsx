@@ -1,6 +1,6 @@
 import { calculatePack, packLabel } from '../lib/productPacks.mjs';
 import React from 'react';
-import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -178,18 +178,7 @@ export const CartDrawer = () => {
               ))
             )}
 
-            {/* Glass Bottle Recycle Reward Notice */}
-            {cart.length > 0 && (
-              <div className="bg-amber-50 p-3 sm:p-4 rounded-2xl border border-[#DFB33F]/30 flex items-start space-x-3">
-                <RefreshCw className="w-5 h-5 text-[#DFB33F] shrink-0 mt-0.5" />
-                <div>
-                  <h5 className="text-xs font-bold text-[#042B1B]">Eco Glass Bottle Recycling</h5>
-                  <p className="text-[11px] text-stone-600 mt-0.5">
-                    Return empty glass bottles to our morning delivery runner to earn ₹5 cashback per bottle in your Srivari Wallet!
-                  </p>
-                </div>
-              </div>
-            )}
+            
           </div>
 
           {/* Footer Checkout Summary */}
