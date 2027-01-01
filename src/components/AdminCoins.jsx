@@ -66,7 +66,7 @@ export default function AdminCoins({ users = [], showToast }) {
           placeholder="Search name, email or phone" aria-label="Search customers"
           className="w-full sm:w-72 px-3 py-2 rounded-xl border border-stone-300 text-sm" />
       </div>
-      <p className="text-xs text-stone-500">Earned on delivered prepaid subscription days. 4 coins = ₹1. Used in blocks of 1000.</p>
+      <p className="text-xs text-stone-500">Earned on delivered prepaid subscription days and delivered online-paid one-time orders. 4 coins = ₹1. Usable from 1000 coins, up to 25% of the milk and curd price.</p>
 
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 

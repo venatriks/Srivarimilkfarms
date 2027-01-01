@@ -366,9 +366,9 @@ export const CheckoutModal = () => {
   }, 0);
   // Srivari Coins: 1000 coins = Rs 250, usable only on cow milk, buffalo milk and curd.
   const [coinBalance, setCoinBalance] = useState(0);
-  const [coinBlocks, setCoinBlocks] = useState(0);
+  const [coinsToUse, setCoinsToUse] = useState(0);
   useEffect(() => {
-    if (!checkoutOpen || !user?.id) { setCoinBalance(0); setCoinBlocks(0); return undefined; }
+    if (!checkoutOpen || !user?.id) { setCoinBalance(0); setCoinsToUse(0); return undefined; }
     let active = true;
     supabase.rpc('smf_my_coins').then(({ data, error }) => {
       if (active && !error) setCoinBalance(Number(data?.balance || 0));
@@ -380,14 +380,13 @@ export const CheckoutModal = () => {
     try { return sum + calculatePack(String(item.productId), Number(item.packSize), Number(item.packCount), Number(priceFor(item))).totalPaise; } catch { return sum; }
   }, 0);
   const coinsAllowed = Boolean(user?.id) && !prepaidRequired;
-  const maxCoinBlocks = coinsAllowed ? Math.min(Math.floor(coinBalance / 1000), Math.floor(milkCurdPaise / 25000), 40) : 0;
-  const usedCoinBlocks = Math.min(coinBlocks, maxCoinBlocks);
-  const coinPaise = usedCoinBlocks * 25000;
+  // At least 1000 coins to start; at most 25% of the milk and curd price (4 coins = Rs 1,
+  // so one coin per rupee of milk and curd); never more than the balance.
+  const maxCoins = coinsAllowed && coinBalance >= 1000
+    ? Math.min(coinBalance, Math.floor(milkCurdPaise / 100), 100000) : 0;
+  const usedCoins = Math.max(0, Math.min(Math.floor(Number(coinsToUse) || 0), maxCoins));
+  const coinPaise = usedCoins * 25;
   const oneTimePayablePaise = Math.max(oneTimePaise - coinPaise, 0);
-  const coinsCoverAll = usedCoinBlocks > 0 && oneTimePayablePaise < 100;
-  useEffect(() => {
-    if (coinsCoverAll && paymentMethod !== 'cod') setPaymentMethod('cod');
-  }, [coinsCoverAll, paymentMethod]);
   const subscriptionQuotes = subscriptionCartItems.map(item => {
     const frequency = deliveryFrequencies[item.id];
     const deliveries = frequency === 'daily' ? subscriptionPlanDays : frequency === 'alternate' ? Math.ceil(subscriptionPlanDays / 2) : null;
@@ -795,7 +794,7 @@ export const CheckoutModal = () => {
           p_instructions: instructions.trim() || null,
 
           p_payment_method: formattedPaymentMethod,
-          ...(usedCoinBlocks > 0 ? { p_coin_blocks: usedCoinBlocks } : {})
+          ...(usedCoins > 0 ? { p_coins: usedCoins } : {})
         };
 
         const fingerprint = await checkoutFingerprint(orderPayload, user?.id);
@@ -1953,28 +1952,34 @@ export const CheckoutModal = () => {
                     <span className="font-bold">Use Srivari Coins</span>
                     <span>You have {coinBalance.toLocaleString('en-IN')} coins</span>
                   </div>
-                  {maxCoinBlocks > 0 ? (
+                  {maxCoins > 0 ? (
                     <>
-                      <label className="flex items-center justify-between gap-3">
-                        <span>1000 coins = ₹250 off milk and curd</span>
-                        <select
-                          value={usedCoinBlocks}
+                      <div className="flex items-center justify-between gap-3">
+                        <label htmlFor="srivari-coins-to-use">Coins to use (up to {maxCoins.toLocaleString('en-IN')})</label>
+                        <input
+                          id="srivari-coins-to-use"
+                          type="number"
+                          inputMode="numeric"
+                          min="0"
+                          max={maxCoins}
+                          step="1"
+                          value={coinsToUse === 0 ? '' : coinsToUse}
+                          placeholder="0"
                           disabled={submitting}
-                          onChange={e => setCoinBlocks(Number(e.target.value))}
-                          aria-label="Srivari Coins to use"
-                          className="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"
-                        >
-                          {Array.from({ length: maxCoinBlocks + 1 }, (_, n) => (
-                            <option key={n} value={n}>{n === 0 ? "Don't use" : `${(n * 1000).toLocaleString('en-IN')} coins (−₹${n * 250})`}</option>
-                          ))}
-                        </select>
-                      </label>
-                      {coinsCoverAll && <p className="font-semibold text-emerald-800">This order is fully paid by Srivari Coins. Nothing to pay at delivery.</p>}
+                          onChange={e => setCoinsToUse(e.target.value === '' ? 0 : Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                          className="w-24 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right font-semibold"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-stone-600">4 coins = ₹1. Coins can pay up to 25% of the milk and curd price.</span>
+                        <button type="button" disabled={submitting} onClick={() => setCoinsToUse(maxCoins)} className="shrink-0 rounded-lg border border-[#0F3E2E] px-2 py-1 font-bold">Use {maxCoins.toLocaleString('en-IN')}</button>
+                      </div>
+                      {Number(coinsToUse) > maxCoins && <p className="font-semibold text-amber-800">Only {maxCoins.toLocaleString('en-IN')} coins can be used on this order.</p>}
                     </>
                   ) : (
                     <p className="text-stone-600">{coinBalance < 1000
-                      ? `Collect ${(1000 - coinBalance).toLocaleString('en-IN')} more coins to get ₹250 off.`
-                      : 'Add at least ₹250 of cow milk, buffalo milk or curd to use your coins.'}</p>
+                      ? `Collect ${(1000 - coinBalance).toLocaleString('en-IN')} more coins to start using them.`
+                      : 'Add cow milk, buffalo milk or curd to use your coins (up to 25% of their price).'}</p>
                   )}
                 </div>
               )}
@@ -2021,7 +2026,7 @@ export const CheckoutModal = () => {
 
                       name="pay"
 
-                      disabled={submitting || coinsCoverAll}
+                      disabled={submitting}
 
                       checked={paymentMethod === 'upi'}
 
@@ -2120,7 +2125,7 @@ export const CheckoutModal = () => {
               </div>}
 
               {coinPaise > 0 && <div className="flex justify-between font-bold text-emerald-800">
-                <span>Srivari Coins ({(usedCoinBlocks * 1000).toLocaleString('en-IN')})</span>
+                <span>Srivari Coins ({usedCoins.toLocaleString('en-IN')})</span>
                 <span>−₹{money(coinPaise)}</span>
               </div>}
 

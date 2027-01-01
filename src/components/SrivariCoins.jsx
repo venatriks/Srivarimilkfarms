@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { istDateTime } from '../lib/istDate';
 
-// Srivari Coins: 4 coins = ₹1. Coins can be used in blocks of 1000 (₹250)
+// Srivari Coins: 4 coins = ₹1. From 1000 coins, any number can be used, up to 25% of the price
 // on cow milk, buffalo milk and curd. Earned on delivered prepaid subscription days and delivered online-paid one-time orders.
 export const COINS_PER_RUPEE = 4;
 export const COIN_BLOCK = 1000;
@@ -78,15 +78,15 @@ export default function SrivariCoins() {
         </div>
         <p className="mt-2 text-sm text-emerald-100">
           {blocks > 0
-            ? `You can use ${blocks * COIN_BLOCK} coins (₹${coinsToRupees(blocks * COIN_BLOCK)}) on milk and curd.`
-            : `${toNext} more coins to unlock your first ₹250.`}
+            ? `You can use your coins (worth ₹${coinsToRupees(balance)}) on milk and curd, up to 25% of their price.`
+            : `${toNext} more coins to start using them.`}
         </p>
       </div>
 
       <div className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-700 space-y-1">
         <p className="font-bold text-[#0F3E2E]">How coins work</p>
         <p>Earn coins on every delivered day of a prepaid subscription, and on one-time orders paid online once they are delivered (the part paid with coins does not earn). Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100 of their price.</p>
-        <p>4 coins = ₹1. Use coins in blocks of 1000 (₹250) on cow milk, buffalo milk and curd. Coins never expire.</p>
+        <p>4 coins = ₹1. Once you have 1000 coins, use any number of them on cow milk, buffalo milk and curd, up to 25% of their price; the rest is paid by cash or online. Coins never expire.</p>
       </div>
 
       <div className="rounded-2xl border border-stone-200 bg-white p-5">
