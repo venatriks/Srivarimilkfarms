@@ -1041,7 +1041,7 @@ export const CustomerDashboard = () => {
               <Wallet className="w-5 h-5 text-[#D4AF37]" />
               <span>Srivari Coins</span>
             </h3>
-            <p className="text-xs text-stone-600">Earn coins on every delivered day of a prepaid subscription and use them on milk and curd.</p>
+            <p className="text-xs text-stone-600">Earn coins on prepaid subscriptions and on one-time orders paid online, and use them on milk and curd.</p>
             <button
               type="button"
               onClick={() => setAccountSection('coins')}

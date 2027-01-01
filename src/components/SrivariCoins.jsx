@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { istDateTime } from '../lib/istDate';
 
 // Srivari Coins: 4 coins = ₹1. Coins can be used in blocks of 1000 (₹250)
-// on cow milk, buffalo milk and curd. Earned on delivered prepaid subscription days.
+// on cow milk, buffalo milk and curd. Earned on delivered prepaid subscription days and delivered online-paid one-time orders.
 export const COINS_PER_RUPEE = 4;
 export const COIN_BLOCK = 1000;
 
@@ -85,7 +85,7 @@ export default function SrivariCoins() {
 
       <div className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-700 space-y-1">
         <p className="font-bold text-[#0F3E2E]">How coins work</p>
-        <p>Earn coins on every delivered day of a prepaid subscription. Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100 of their price.</p>
+        <p>Earn coins on every delivered day of a prepaid subscription, and on one-time orders paid online once they are delivered (the part paid with coins does not earn). Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100 of their price.</p>
         <p>4 coins = ₹1. Use coins in blocks of 1000 (₹250) on cow milk, buffalo milk and curd. Coins never expire.</p>
       </div>
 
