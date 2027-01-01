@@ -1198,7 +1198,9 @@ export const AdminDashboard = () => {
       deliveryDateLabel(d).includes(searchDist)
     );
 
-  const filteredUsers = dbUsers.filter(u =>
+  // Removed accounts (status Deleted) stay in the database for orders and invoices, but are not listed.
+  const listedUsers = dbUsers.filter(u => u.status !== 'Deleted');
+  const filteredUsers = listedUsers.filter(u =>
     u.name.toLowerCase().includes(searchUsers.toLowerCase()) ||
     u.email.toLowerCase().includes(searchUsers.toLowerCase()) ||
     u.phone.includes(searchUsers) ||
@@ -1426,8 +1428,8 @@ export const AdminDashboard = () => {
         <div className="bg-white p-6 rounded-3xl border border-[#042B1B]/10 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-xs text-stone-500 font-medium">Database User Accounts</span>
-            <div className="text-3xl font-bold font-serif-display text-[#042B1B] mt-1">{dbUsers.length} Users</div>
-            <span className="text-[10px] text-emerald-700 font-semibold">{dbUsers.filter(u => u.role === 'customer').length} Customers • {dbUsers.filter(u => u.role === 'admin').length} Admins</span>
+            <div className="text-3xl font-bold font-serif-display text-[#042B1B] mt-1">{listedUsers.length} Users</div>
+            <span className="text-[10px] text-emerald-700 font-semibold">{listedUsers.filter(u => u.role === 'customer').length} Customers • {listedUsers.filter(u => u.role === 'admin').length} Admins</span>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#042B1B]/10 text-[#042B1B] flex items-center justify-center">
             <Users className="w-6 h-6 text-[#DFB33F]" />
@@ -1501,7 +1503,7 @@ export const AdminDashboard = () => {
               }`}
           >
             <Users className="w-3.5 h-3.5 text-[#DFB33F] shrink-0" />
-            <span className="truncate">Users ({dbUsers.length})</span>
+            <span className="truncate">Users ({listedUsers.length})</span>
           </button>
 
           <button
@@ -2285,7 +2287,7 @@ export const AdminDashboard = () => {
             <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-[#042B1B]/10 shadow-md space-y-4">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                 <h3 className="font-serif-display text-xl font-bold text-[#042B1B]">
-                  User Accounts Table ({dbUsers.length})
+                  User Accounts Table ({listedUsers.length})
                 </h3>
 
                 <div className="relative w-full sm:w-64">
@@ -2328,7 +2330,7 @@ export const AdminDashboard = () => {
                         <td data-label="Actions" className="py-3 px-3 text-right max-md:block max-md:relative max-md:min-h-11 max-md:min-w-0 max-md:max-w-none max-md:break-words max-md:py-1.5 max-md:pl-28 max-md:pr-0 max-md:text-left max-md:before:absolute max-md:before:left-0 max-md:before:top-2 max-md:before:w-24 max-md:before:content-[attr(data-label)] max-md:before:text-[10px] max-md:before:font-bold max-md:before:uppercase max-md:before:tracking-wider max-md:before:text-stone-400 max-md:[overflow-wrap:anywhere] max-md:[&_select]:max-w-full max-md:[&_input]:max-w-full max-md:whitespace-normal">
                           <button
                             onClick={() => {
-                              if (window.confirm(`Are you sure you want to delete user account "${u.name}" (${u.email}) from the database?`)) {
+                              if (window.confirm(`Are you sure you want to delete user account "${u.name}" (${u.email})? They will no longer be able to sign in. Their orders and invoices are kept.`)) {
                                 deleteDbUser(u.id);
                               }
                             }}
