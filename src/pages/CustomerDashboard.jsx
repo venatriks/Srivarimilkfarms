@@ -438,7 +438,7 @@ export const CustomerDashboard = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <WhatsAppVerification />
+      <WhatsAppVerification key={'whatsapp-' + user.id + '-' + (user.phone || '')} hideWhenVerified />
       <nav className="flex flex-wrap gap-2 mb-6" aria-label="My account">
         {[
           ['subscriptions', 'My Subscriptions'],
