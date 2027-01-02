@@ -1031,10 +1031,10 @@ export const CustomerDashboard = () => {
           </div>}
         </div>
 
-        {/* RIGHT COLUMN */}
-        <div className="space-y-6">
+        {/* RIGHT COLUMN (on phones its cards join the page flow, with coins first) */}
+        <div className="max-lg:contents lg:space-y-6">
           {/* Srivari Coins */}
-          <div id="srivari-coins" className="bg-white p-6 rounded-3xl border border-[#0F3E2E]/10 shadow-md space-y-3">
+          <div id="srivari-coins" className="max-lg:order-first bg-white p-6 rounded-3xl border border-[#0F3E2E]/10 shadow-md space-y-3">
             <h3 className="font-serif-display text-lg font-bold text-[#0F3E2E] flex items-center space-x-2">
               <Wallet className="w-5 h-5 text-[#D4AF37]" />
               <span>Srivari Coins</span>
