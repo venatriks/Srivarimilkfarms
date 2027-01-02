@@ -2,6 +2,7 @@ import AdminPromotions from '../components/AdminPromotions';
 import RefundsToProcess from '../components/RefundsToProcess';
 import { ProductPriceEditor } from '../components/ProductPriceEditor';
 import { ProductDescriptionEditor } from '../components/ProductDescriptionEditor';
+import { prepareProductImage } from '../lib/productImage';
 import { formatPackSize, packLabel } from '../lib/productPacks.mjs';
 import { packsText } from '../lib/orderPacks.mjs';
 import { useApprovalQueues, ApprovalQueue } from '../components/AdminApprovalQueues';
@@ -833,6 +834,7 @@ export const AdminDashboard = () => {
   // Inventory adjustment state
   const [stockDrafts, setStockDrafts] = useState({});
   const [savingStockProductId, setSavingStockProductId] = useState(null);
+  const [savingImageProductId, setSavingImageProductId] = useState(null);
   const [editingStockProductId, setEditingStockProductId] = useState(null);
 
   // Save an audited inventory adjustment
@@ -1075,20 +1077,24 @@ export const AdminDashboard = () => {
   };
 
   // Image Upload Handler for Editing Existing Products in Catalog
-  const handleCatalogImageUpload = (productId, e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        showToast("Image file size should be less than 5MB", "error");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target.result;
-        updateProductStockOrPrice(productId, { image: dataUrl });
-        showToast("Product image updated & saved to database!", "success");
-      };
-      reader.readAsDataURL(file);
+  // updateProductStockOrPrice shows the saved or failed message once the database has answered.
+  const handleCatalogImageUpload = async (productId, e) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Image file size should be less than 5MB", "error");
+      input.value = '';
+      return;
+    }
+    setSavingImageProductId(productId);
+    try {
+      await updateProductStockOrPrice(productId, { image: await prepareProductImage(file) });
+    } catch (error) {
+      showToast(error.message || 'The photo could not be saved. Please try again.', 'error');
+    } finally {
+      input.value = '';
+      setSavingImageProductId(null);
     }
   };
 
@@ -2396,6 +2402,7 @@ export const AdminDashboard = () => {
                         type="file"
                         accept="image/*"
                         className="hidden"
+                        disabled={savingImageProductId !== null}
                         onChange={(e) => handleCatalogImageUpload(prod.id, e)}
                       />
                     </label>
@@ -2408,7 +2415,7 @@ export const AdminDashboard = () => {
                         className="text-[10px] font-bold text-[#042B1B] hover:text-[#0B422B] cursor-pointer flex items-center space-x-1 border border-stone-300 rounded-lg px-2 py-0.5 bg-white shadow-xs"
                       >
                         <Upload className="w-3 h-3 text-[#DFB33F]" />
-                        <span>Upload Image</span>
+                        <span>{savingImageProductId === prod.id ? 'Saving…' : 'Upload Image'}</span>
                       </label>
                     </div>
                     <h4 className="font-bold text-base text-[#042B1B]">{prod.name}</h4>

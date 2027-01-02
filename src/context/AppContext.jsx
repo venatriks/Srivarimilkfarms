@@ -3430,8 +3430,18 @@ export const AppProvider = ({ children }) => {
           updates.description;
       }
 
+      if (
+        updates.image !==
+        undefined
+      ) {
+        dbUpdates.image =
+          updates.image;
+      }
+
+      // Returns the changed row, so "updated" is shown only when something was saved.
       const {
-        error
+        data: savedRows,
+        error: updateError
       } =
         await supabase
           .from('products')
@@ -3441,7 +3451,14 @@ export const AppProvider = ({ children }) => {
           .eq(
             'id',
             productId
-          );
+          )
+          .select('id');
+
+      const error =
+        updateError ||
+        (savedRows?.length
+          ? null
+          : new Error('The product was not updated. Please sign in again and retry.'));
 
       if (error) {
         console.error(
