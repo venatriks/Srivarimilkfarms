@@ -47,8 +47,10 @@ export function CoinHistory({ rows }) {
   );
 }
 
+// Shown inside the first dashboard tab (owner 2 Jan 2027: no separate coins tab).
 export default function SrivariCoins() {
   const [state, setState] = useState({ loading: true, error: '', balance: 0, history: [] });
+  const [showAll, setShowAll] = useState(false);
 
   const load = useCallback(async () => {
     setState(s => ({ ...s, loading: true, error: '' }));
@@ -62,42 +64,47 @@ export default function SrivariCoins() {
 
   useEffect(() => { load(); }, [load]);
 
-  const { balance } = state;
-  const blocks = Math.floor(balance / COIN_BLOCK);
-  const toNext = COIN_BLOCK - (balance % COIN_BLOCK);
-  const progress = Math.min(100, ((balance % COIN_BLOCK) / COIN_BLOCK) * 100);
+  const { balance, history } = state;
+  const canUse = balance >= COIN_BLOCK;
+  const progress = Math.min(100, (balance / COIN_BLOCK) * 100);
+  const rows = showAll ? history : history.slice(0, 5);
 
   return (
-    <section className="space-y-6" aria-label="Srivari Coins">
-      <div className="rounded-2xl bg-[#0F3E2E] text-white p-5 sm:p-6 shadow-md">
-        <p className="text-xs uppercase tracking-wider text-[#D4AF37] font-bold">Srivari Coins</p>
-        <p className="mt-1 text-3xl font-bold">{state.loading ? '…' : balance.toLocaleString('en-IN')} coins</p>
+    <div className="space-y-4" aria-label="Srivari Coins">
+      <div className="rounded-2xl bg-[#0F3E2E] text-white p-4">
+        <p className="text-2xl font-bold">{state.loading ? '…' : balance.toLocaleString('en-IN')} coins</p>
         <p className="text-sm text-emerald-100">Worth ₹{coinsToRupees(balance)}</p>
-        <div className="mt-4 h-2 rounded-full bg-white/20 overflow-hidden" aria-hidden="true">
-          <div className="h-full bg-[#D4AF37]" style={{ width: `${blocks > 0 ? 100 : progress}%` }} />
+        <div className="mt-3 h-2 rounded-full bg-white/20 overflow-hidden" aria-hidden="true">
+          <div className="h-full bg-[#D4AF37]" style={{ width: `${progress}%` }} />
         </div>
-        <p className="mt-2 text-sm text-emerald-100">
-          {blocks > 0
-            ? `You can use your coins (worth ₹${coinsToRupees(balance)}) on milk and curd, up to 25% of their price.`
-            : `${toNext} more coins to start using them.`}
+        <p className="mt-2 text-xs text-emerald-100">
+          {canUse
+            ? 'You can use your coins at checkout on milk and curd, up to 25% of their price.'
+            : `${(COIN_BLOCK - balance).toLocaleString('en-IN')} more coins to start using them.`}
         </p>
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-700 space-y-1">
-        <p className="font-bold text-[#0F3E2E]">How coins work</p>
-        <p>Earn coins on every delivered day of a prepaid subscription, and on one-time orders paid online once they are delivered (the part paid with coins does not earn). Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100 of their price.</p>
-        <p>4 coins = ₹1. Once you have 1000 coins, use any number of them on cow milk, buffalo milk and curd, up to 25% of their price; the rest is paid by cash or online. Coins never expire.</p>
+      <div className="text-xs text-stone-700 space-y-2">
+        <p className="font-bold text-[#0F3E2E] text-sm">How coins work</p>
+        <p><span className="font-bold">Earn:</span> on every delivered day of a prepaid subscription, and on one-time orders paid online once they are delivered. Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100. The part paid with coins does not earn.</p>
+        <p><span className="font-bold">Use:</span> 4 coins = ₹1. Once you have 1000 coins, use any number of them at checkout on cow milk, buffalo milk and curd, up to 25% of their price. The rest is paid by cash or online.</p>
+        <p><span className="font-bold">Cancel or refund:</span> coins used on a cancelled order come back to you. Coins earned on a refunded order are taken back. Coins never expire.</p>
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-5">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="font-bold text-[#0F3E2E]">Coin history</h3>
+      <div>
+        <div className="flex items-center justify-between">
+          <p className="font-bold text-[#0F3E2E] text-sm">Coin history</p>
           <button type="button" onClick={load} className="text-xs font-bold text-[#0F3E2E] underline">Refresh</button>
         </div>
         {state.error ? <p role="alert" className="text-sm text-red-700">{state.error}</p>
           : state.loading ? <p className="text-sm text-stone-500">Loading…</p>
-          : <CoinHistory rows={state.history} />}
+          : <CoinHistory rows={rows} />}
+        {!state.loading && history.length > 5 && (
+          <button type="button" onClick={() => setShowAll(v => !v)} className="mt-1 text-xs font-bold text-[#0F3E2E] underline">
+            {showAll ? 'Show less' : `Show all ${history.length}`}
+          </button>
+        )}
       </div>
-    </section>
+    </div>
   );
 }
