@@ -36,7 +36,7 @@ import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
 import { loadRazorpay, openSubscriptionRazorpay } from '../lib/razorpayCheckout';
 import { createSubscriptionPaymentOrder } from '../lib/subscriptionPayment';
-import { runPrepaidCheckout } from '../lib/directPrepaidCheckout.mjs';
+import { runPrepaidCheckout, startedPrepaidCoins } from '../lib/directPrepaidCheckout.mjs';
 
 
 
@@ -364,7 +364,7 @@ export const CheckoutModal = () => {
     }
     return sum + Math.round(Number(priceFor(item) || 0) * Number(item.quantity || 0) * 100);
   }, 0);
-  // Srivari Coins: 1000 coins = Rs 250, usable only on cow milk, buffalo milk and curd.
+  // Srivari Coins: 4 coins = Rs 1, usable only on cow milk, buffalo milk and curd (orders and prepaid plans).
   const [coinBalance, setCoinBalance] = useState(0);
   const [coinsToUse, setCoinsToUse] = useState(0);
   useEffect(() => {
@@ -379,14 +379,9 @@ export const CheckoutModal = () => {
     ['p1', 'p4', 'p6'].includes(String(item.productId))).reduce((sum, item) => {
     try { return sum + calculatePack(String(item.productId), Number(item.packSize), Number(item.packCount), Number(priceFor(item))).totalPaise; } catch { return sum; }
   }, 0);
-  const coinsAllowed = Boolean(user?.id) && !prepaidRequired;
+  const coinsAllowed = Boolean(user?.id);
   // At least 1000 coins to start; at most 25% of the milk and curd price (4 coins = Rs 1,
   // so one coin per rupee of milk and curd); never more than the balance.
-  const maxCoins = coinsAllowed && coinBalance >= 1000
-    ? Math.min(coinBalance, Math.floor(milkCurdPaise / 100), 100000) : 0;
-  const usedCoins = Math.max(0, Math.min(Math.floor(Number(coinsToUse) || 0), maxCoins));
-  const coinPaise = usedCoins * 25;
-  const oneTimePayablePaise = Math.max(oneTimePaise - coinPaise, 0);
   const subscriptionQuotes = subscriptionCartItems.map(item => {
     const frequency = deliveryFrequencies[item.id];
     const deliveries = frequency === 'daily' ? subscriptionPlanDays : frequency === 'alternate' ? Math.ceil(subscriptionPlanDays / 2) : null;
@@ -395,7 +390,30 @@ export const CheckoutModal = () => {
   });
   const quoteReady = subscriptionQuotes.every(q => q.total !== null);
   const subscriptionPaise = subscriptionQuotes.reduce((sum, q) => sum + (q.total ?? 0), 0);
+  // A prepaid plan: one milk or curd plan at a time, same 25% limit on the full plan price.
+  const planItem = prepaidRequired && subscriptionCartItems.length === 1 ? subscriptionCartItems[0] : null;
+  const prepaidPlan = planItem && {
+    productId: String(planItem.productId || planItem.product_id || planItem.product?.id || planItem.id),
+    quantity: Number(planItem.quantity), frequency: deliveryFrequencies[planItem.id],
+    startDate: subscriptionStartDate, planDays: subscriptionPlanDays,
+    deliverySlot, consent: subscriptionWhatsappConsent === true && validRegisteredWhatsappPhone
+  };
+  const planCoinPaise = planItem && ['p1', 'p4', 'p6'].includes(prepaidPlan.productId) ? subscriptionPaise : 0;
+  // Payment of this plan was started before: its coins are already set aside and cannot change.
+  const startedCoins = checkoutOpen && prepaidPlan && user?.id ? startedPrepaidCoins(localStorage, user.id, prepaidPlan) : null;
+  const maxCoins = coinsAllowed && coinBalance >= 1000
+    ? Math.min(coinBalance, Math.floor((prepaidRequired ? planCoinPaise : milkCurdPaise) / 100), 100000) : 0;
+  const usedCoins = startedCoins ?? Math.max(0, Math.min(Math.floor(Number(coinsToUse) || 0), maxCoins));
+  const coinPaise = usedCoins * 25;
+  const oneTimePayablePaise = Math.max(oneTimePaise - coinPaise, 0);
+  const prepaidPayablePaise = Math.max(subscriptionPaise + oneTimePaise - coinPaise, 0);
+  const coinPrice = prepaidRequired ? 'plan price' : 'milk and curd price';
   const money = paise => (paise / 100).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const coinLine = coinPaise > 0 && <div className="flex justify-between font-bold text-emerald-800">
+    <span>Srivari Coins ({usedCoins.toLocaleString('en-IN')})</span>
+    <span>−₹{money(coinPaise)}</span>
+  </div>;
 
   if (!checkoutOpen) return null;
 
@@ -580,15 +598,10 @@ export const CheckoutModal = () => {
       setSubmitting(true);
       try {
         const item = subscriptionItems[0];
-        const plan = {
-          productId: String(item.productId || item.product_id || item.product?.id || item.id),
-          quantity: Number(item.quantity), frequency: deliveryFrequencies[item.id],
-          startDate: subscriptionStartDate, planDays: subscriptionPlanDays,
-          deliverySlot, consent: subscriptionWhatsappConsent === true && validRegisteredWhatsappPhone
-        };
+        const plan = prepaidPlan;
         const result = await runPrepaidCheckout({
           storage: localStorage, locks: navigator.locks, customerId: user.id,
-          plan, expectedPaise: subscriptionPaise,
+          plan, expectedPaise: subscriptionPaise, coins: usedCoins,
           create: () => createSubscription({ item: { ...item, frequency: plan.frequency,
             startDate: plan.startDate, planDays: plan.planDays, billingType: 'prepaid',
             whatsappConsent: plan.consent }, deliverySlot }),
@@ -601,7 +614,7 @@ export const CheckoutModal = () => {
             if (!response.ok) throw new Error('Payment status unavailable. Retry this checkout without creating another subscription.');
             return response.json();
           },
-          order: id => createSubscriptionPaymentOrder(id),
+          order: (id, coins) => createSubscriptionPaymentOrder(id, null, coins),
           open: order => openSubscriptionRazorpay({ order, customer: { name: customerName, email: customerEmail, phone } }),
           onPaid: () => { clearCart(); setCheckoutOpen(false); },
           sleep: ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -1946,13 +1959,17 @@ export const CheckoutModal = () => {
 <span>2. Select Payment Mode</span>
               </h4>
 
-              {coinsAllowed && cart.some(item => item.buyType !== 'subscription') && (
+              {coinsAllowed && (prepaidRequired ? planItem : cart.some(item => item.buyType !== 'subscription')) && (
                 <div className="rounded-2xl border border-[#D4AF37]/50 bg-amber-50 p-3 text-xs text-[#0F3E2E] space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">Use Srivari Coins</span>
-                    <span>You have {coinBalance.toLocaleString('en-IN')} coins</span>
+                    {startedCoins === null && <span>You have {coinBalance.toLocaleString('en-IN')} coins</span>}
                   </div>
-                  {maxCoins > 0 ? (
+                  {startedCoins !== null ? (
+                    <p className="text-stone-600">{startedCoins > 0
+                      ? `${startedCoins.toLocaleString('en-IN')} coins are already set aside for this plan. Finish the payment to use them, or cancel the plan from your dashboard to get them back.`
+                      : 'Payment for this plan was already started without coins, so coins cannot be added to it.'}</p>
+                  ) : maxCoins > 0 ? (
                     <>
                       <div className="flex items-center justify-between gap-3">
                         <label htmlFor="srivari-coins-to-use">Coins to use (up to {maxCoins.toLocaleString('en-IN')})</label>
@@ -1971,15 +1988,17 @@ export const CheckoutModal = () => {
                         />
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-stone-600">4 coins = ₹1. Coins can pay up to 25% of the milk and curd price.</span>
+                        <span className="text-stone-600">4 coins = ₹1. Coins can pay up to 25% of the {coinPrice}.</span>
                         <button type="button" disabled={submitting} onClick={() => setCoinsToUse(maxCoins)} className="shrink-0 rounded-lg border border-[#0F3E2E] px-2 py-1 font-bold">Use {maxCoins.toLocaleString('en-IN')}</button>
                       </div>
-                      {Number(coinsToUse) > maxCoins && <p className="font-semibold text-amber-800">Only {maxCoins.toLocaleString('en-IN')} coins can be used on this order.</p>}
+                      {Number(coinsToUse) > maxCoins && <p className="font-semibold text-amber-800">Only {maxCoins.toLocaleString('en-IN')} coins can be used on this {prepaidRequired ? 'plan' : 'order'}.</p>}
                     </>
                   ) : (
                     <p className="text-stone-600">{coinBalance < 1000
                       ? `Collect ${(1000 - coinBalance).toLocaleString('en-IN')} more coins to start using them.`
-                      : 'Add cow milk, buffalo milk or curd to use your coins (up to 25% of their price).'}</p>
+                      : prepaidRequired
+                        ? (quoteReady ? 'Coins can be used only on cow milk, buffalo milk and curd plans.' : 'Choose the delivery frequency to use your coins.')
+                        : 'Add cow milk, buffalo milk or curd to use your coins (up to 25% of their price).'}</p>
                   )}
                 </div>
               )}
@@ -2124,10 +2143,7 @@ export const CheckoutModal = () => {
 <span>₹{money(oneTimePaise)}</span>
               </div>}
 
-              {coinPaise > 0 && <div className="flex justify-between font-bold text-emerald-800">
-                <span>Srivari Coins ({usedCoins.toLocaleString('en-IN')})</span>
-                <span>−₹{money(coinPaise)}</span>
-              </div>}
+              {!prepaidRequired && coinLine}
 
 
 
@@ -2137,7 +2153,8 @@ export const CheckoutModal = () => {
                 <div className="flex justify-between"><span>Scheduled deliveries</span><span>{q.deliveries ?? 'Select frequency'}</span></div>
                 <div className="flex justify-between"><span>{prepaidRequired ? 'Prepaid plan amount' : 'Estimated postpaid plan amount'}</span><span>{q.total === null ? '—' : `₹${money(q.total)}`}</span></div>
               </div>)}
-              {hasSubscriptionItem && <p className="text-stone-600">{prepaidRequired ? 'Pay the full prepaid plan amount through Razorpay here. Final amount is verified by the server. If payment is interrupted, retry the same checkout.' : 'Postpaid billing depends on actual deliveries and applicable adjustments.'}</p>}
+              {prepaidRequired && coinLine}
+              {hasSubscriptionItem && <p className="text-stone-600">{prepaidRequired ? 'Pay the prepaid plan amount shown below through Razorpay here. Final amount is verified by the server. If payment is interrupted, retry the same checkout.' : 'Postpaid billing depends on actual deliveries and applicable adjustments.'}</p>}
               <div className="flex justify-between text-emerald-800">
 
                 <span>Chilled Doorstep Morning Delivery</span>
@@ -2154,7 +2171,7 @@ export const CheckoutModal = () => {
 
                 <span className="text-[#0F3E2E] text-base">
 
-                  {prepaidRequired && !quoteReady ? 'Select frequency' :`₹${money(prepaidRequired ? subscriptionPaise + oneTimePaise : oneTimePayablePaise)}`}
+                  {prepaidRequired && !quoteReady ? 'Select frequency' :`₹${money(prepaidRequired ? prepaidPayablePaise : oneTimePayablePaise)}`}
 
                 </span>
 
@@ -2220,7 +2237,7 @@ export const CheckoutModal = () => {
 
                 <CheckCircle className="w-5 h-5 text-[#D4AF37]" />
 
-                <span>{prepaidRequired ? (quoteReady ? `Proceed to Pay ₹${money(subscriptionPaise + oneTimePaise)}` : 'Select subscription frequency') : 'Confirm Order & Schedule Delivery'}</span>
+                <span>{prepaidRequired ? (quoteReady ? `Proceed to Pay ₹${money(prepaidPayablePaise)}` : 'Select subscription frequency') : 'Confirm Order & Schedule Delivery'}</span>
 
               </>
 

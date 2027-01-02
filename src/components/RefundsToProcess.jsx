@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 const money = paise => `₹${(Number(paise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+const coinText = row => Number(row.coins_back) > 0 ? `${Number(row.coins_back).toLocaleString('en-IN')} Srivari Coins` : '';
+// Money and coins of a refund, for example "₹1,250.00 + 1,000 Srivari Coins".
+const refundText = row => [Number(row.amount_paise) > 0 || !coinText(row) ? money(row.amount_paise) : '', coinText(row)].filter(Boolean).join(' + ');
 const when = value => value ? new Date(value).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—';
 const STATUS = {
   pending_review: 'Waiting for review',
@@ -67,8 +70,9 @@ export default function RefundsToProcess({ users, products, showToast }) {
   );
 
   function approve(row) {
-    if (window.confirm(`Approve a refund of ${money(row.amount_paise)}?`)) {
-      decide(row, 'approve', {}, 'Refund approved. Now send it in Razorpay.');
+    const coinsOnly = Number(row.amount_paise) === 0 && coinText(row);
+    if (window.confirm(`Approve a refund of ${refundText(row)}?`)) {
+      decide(row, 'approve', {}, coinsOnly ? 'Refund approved. The coins are back with the customer.' : 'Refund approved. Now send it in Razorpay.');
     }
   }
 
@@ -100,8 +104,13 @@ export default function RefundsToProcess({ users, products, showToast }) {
               <article key={r.id} className="border border-stone-200 rounded-2xl p-4 text-sm space-y-2">
                 <div className="flex flex-wrap justify-between gap-2">
                   <strong>{customer(r.customer_id).name || 'Customer'} · {product(r.subscriptions?.product_id)}</strong>
-                  <strong>{money(r.amount_paise)}</strong>
+                  <strong>{refundText(r)}</strong>
                 </div>
+                {coinText(r) && r.status !== 'refunded' && r.status !== 'rejected' && (
+                  <p className="text-stone-600">{Number(r.amount_paise) > 0
+                    ? `Send only ${money(r.amount_paise)} in Razorpay. The coins go back by themselves when you enter the refund ID.`
+                    : 'No money to send. The coins go back when you approve.'}</p>
+                )}
                 <p className="text-stone-600">
                   {customer(r.customer_id).phone || 'No phone'} · {r.unused_deliveries} of {r.covered_deliveries} deliveries unused · {when(r.created_at)}
                 </p>
@@ -171,7 +180,7 @@ export function CustomerRefundStatus({ userId, refreshKey }) {
             {r.unused_deliveries} unused deliveries · {when(r.created_at)}
             <span className="block text-stone-600">{STATUS[r.status] || r.status}{r.note && `: ${r.note}`}</span>
           </span>
-          <strong>{money(r.amount_paise)}</strong>
+          <strong>{refundText(r)}</strong>
         </div>
       ))}
     </section>

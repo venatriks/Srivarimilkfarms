@@ -87,8 +87,8 @@ export default function SrivariCoins() {
       <div className="text-xs text-stone-700 space-y-2">
         <p className="font-bold text-[#0F3E2E] text-sm">How coins work</p>
         <p><span className="font-bold">Earn:</span> on every delivered day of a prepaid subscription, and on one-time orders paid online once they are delivered. Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100. The part paid with coins does not earn.</p>
-        <p><span className="font-bold">Use:</span> 4 coins = ₹1. Once you have 1000 coins, use any number of them at checkout on cow milk, buffalo milk and curd, up to 25% of their price. The rest is paid by cash or online.</p>
-        <p><span className="font-bold">Cancel or refund:</span> coins used on a cancelled order come back to you. Coins earned on a refunded order are taken back. Coins never expire.</p>
+        <p><span className="font-bold">Use:</span> 4 coins = ₹1. Once you have 1000 coins, use any number of them on cow milk, buffalo milk and curd, up to 25% of the price, for orders and prepaid plans. The rest is paid by cash or online (prepaid plans: online only).</p>
+        <p><span className="font-bold">Cancel or refund:</span> coins used on a cancelled order come back to you. If you cancel a prepaid plan, the undelivered days are returned as the coins you used first, then as money. Coins earned on a refunded order are taken back. Coins never expire.</p>
       </div>
 
       <div>

@@ -18,7 +18,8 @@ function getPaymentStorageKey(subscriptionId, deliveryDate) {
 
 export async function createSubscriptionPaymentOrder(
     subscriptionId,
-    deliveryDate = null
+    deliveryDate = null,
+    coins = 0
 ) {
 
     if (!subscriptionId) {
@@ -62,6 +63,10 @@ export async function createSubscriptionPaymentOrder(
 
     if (deliveryDate !== null) {
         payload.delivery_date = deliveryDate;
+    }
+
+    if (coins > 0) {
+        payload.coins = coins;
     }
 
     const response = await fetch(PAYMENT_API, {
