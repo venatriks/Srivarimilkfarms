@@ -1,6 +1,7 @@
 import AdminPromotions from '../components/AdminPromotions';
 import RefundsToProcess from '../components/RefundsToProcess';
 import { ProductPriceEditor } from '../components/ProductPriceEditor';
+import { ProductDescriptionEditor } from '../components/ProductDescriptionEditor';
 import { formatPackSize, packLabel } from '../lib/productPacks.mjs';
 import { packsText } from '../lib/orderPacks.mjs';
 import { useApprovalQueues, ApprovalQueue } from '../components/AdminApprovalQueues';
@@ -2414,6 +2415,11 @@ export const AdminDashboard = () => {
                     <p className="text-xs text-stone-500">{prod.unit}</p>
                   </div>
                 </div>
+
+                <ProductDescriptionEditor
+                  product={prod}
+                  onSave={description => updateProductStockOrPrice(prod.id, { description })}
+                />
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3 border-t border-stone-200 text-xs">
                   <ProductPriceEditor

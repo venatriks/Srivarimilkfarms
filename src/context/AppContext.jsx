@@ -3422,6 +3422,14 @@ export const AppProvider = ({ children }) => {
           updates.category;
       }
 
+      if (
+        updates.description !==
+        undefined
+      ) {
+        dbUpdates.description =
+          updates.description;
+      }
+
       const {
         error
       } =
