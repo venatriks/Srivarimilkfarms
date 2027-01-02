@@ -183,7 +183,7 @@ export const Home = () => {
           {products.slice(0, 3).map((product) => (
             <div
               key={product.id}
-              className="bg-white rounded-3xl overflow-hidden border border-[#0F3E2E]/10 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group"
+              className="bg-white rounded-3xl overflow-hidden border border-[#0F3E2E]/10 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group hover:-translate-y-1"
             >
               {/* Image & Badge */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FDFBF7]">
@@ -192,9 +192,9 @@ export const Home = () => {
                   alt={product.name}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-contain object-center"
+                  className="w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
                 />
-                <span className="absolute top-4 left-4 bg-[#0F3E2E] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-[#D4AF37]/50 shadow-md">
+                <span className="absolute top-4 left-4 bg-[#0F3E2E] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-[#D4AF37]/50 shadow-md transition-colors group-hover:text-[#D4AF37]">
                   {product.badge}
                 </span>
 
