@@ -24,7 +24,7 @@ export const AboutUs = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-[#D4AF37]/30">
           <img
-            src={`${import.meta.env.BASE_URL}images/hero.jpg`}
+            src={`${import.meta.env.BASE_URL}images/hero.webp`}
             alt="Gir cows grazing in organic farm pasture"
             className="w-full h-72 sm:h-80 lg:h-[400px] object-cover"
           />

@@ -171,7 +171,9 @@ async function writePage(template, page) {
     await fs.mkdir(outputDir, { recursive: true });
 
     const outputPath = path.join(outputDir, 'index.html');
-    const html = createPageHtml(template, page);
+    // The large home page photo is not used on other pages, so they do not download it early.
+    const html = createPageHtml(template, page)
+        .replace(/\s*<link\s+rel="preload"\s+as="image"[^>]*>/i, '');
 
     await fs.writeFile(outputPath, html, 'utf8');
     console.log(`Generated: ${page.route}/index.html`);

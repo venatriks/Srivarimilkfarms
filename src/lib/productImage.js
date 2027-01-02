@@ -1,6 +1,6 @@
 // Product photos are kept in products.image, which every visitor downloads, so shrink them before saving.
-const MAX_SIDE = 1200;
-const QUALITY = 0.82;
+const MAX_SIDE = 900;
+const QUALITY = 0.8;
 
 export async function prepareProductImage(file) {
   const url = URL.createObjectURL(file);
