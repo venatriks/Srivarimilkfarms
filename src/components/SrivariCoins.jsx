@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { istDateTime } from '../lib/istDate';
 
@@ -47,10 +48,31 @@ export function CoinHistory({ rows }) {
   );
 }
 
+// Plain heading on computers; on phones a button that opens its section (owner 2 Jan 2027: short box on phones).
+function SectionHeading({ open, onToggle, controls, children }) {
+  return (
+    <>
+      <p className="max-lg:hidden font-bold text-[#0F3E2E] text-sm">{children}</p>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={controls}
+        className="lg:hidden w-full min-h-11 flex items-center justify-between text-left font-bold text-[#0F3E2E] text-sm"
+      >
+        <span>{children}</span>
+        <ChevronDown aria-hidden="true" className={`w-5 h-5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+    </>
+  );
+}
+
 // Shown inside the first dashboard tab (owner 2 Jan 2027: no separate coins tab).
 export default function SrivariCoins() {
   const [state, setState] = useState({ loading: true, error: '', balance: 0, history: [] });
   const [showAll, setShowAll] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const load = useCallback(async () => {
     setState(s => ({ ...s, loading: true, error: '' }));
@@ -67,10 +89,11 @@ export default function SrivariCoins() {
   const { balance, history } = state;
   const canUse = balance >= COIN_BLOCK;
   const progress = Math.min(100, (balance / COIN_BLOCK) * 100);
+  const historyShown = historyOpen || Boolean(state.error); // a loading problem is never hidden
   const rows = showAll ? history : history.slice(0, 5);
 
   return (
-    <div className="space-y-4" aria-label="Srivari Coins">
+    <div className="space-y-4 max-lg:space-y-2" aria-label="Srivari Coins">
       <div className="rounded-2xl bg-[#0F3E2E] text-white p-4">
         <p className="text-2xl font-bold">{state.loading ? '…' : balance.toLocaleString('en-IN')} coins</p>
         <p className="text-sm text-emerald-100">Worth ₹{coinsToRupees(balance)}</p>
@@ -84,18 +107,22 @@ export default function SrivariCoins() {
         </p>
       </div>
 
-      <div className="text-xs text-stone-700 space-y-2">
-        <p className="font-bold text-[#0F3E2E] text-sm">How coins work</p>
+      <div className="text-xs text-stone-700 lg:space-y-2">
+        <SectionHeading open={rulesOpen} onToggle={() => setRulesOpen(v => !v)} controls="srivari-coins-rules">How coins work</SectionHeading>
+        <div id="srivari-coins-rules" className={`space-y-2 ${rulesOpen ? '' : 'max-lg:hidden'}`}>
         <p><span className="font-bold">Earn:</span> on every delivered day of a prepaid subscription, and on one-time orders paid online once they are delivered. Cow milk, buffalo milk and curd earn 4 coins per litre. Ghee, butter and paneer earn 4 coins for every ₹100. The part paid with coins does not earn.</p>
         <p><span className="font-bold">Use:</span> 4 coins = ₹1. Once you have 1000 coins, use any number of them on cow milk, buffalo milk and curd, up to 25% of the price, for orders and prepaid plans. The rest is paid by cash or online (prepaid plans: online only).</p>
         <p><span className="font-bold">Cancel or refund:</span> coins used on a cancelled order come back to you. If you cancel a prepaid plan, the undelivered days are returned as the coins you used first, then as money. Coins earned on a refunded order are taken back. Coins never expire.</p>
+        </div>
       </div>
 
       <div>
         <div className="flex items-center justify-between">
-          <p className="font-bold text-[#0F3E2E] text-sm">Coin history</p>
-          <button type="button" onClick={load} className="text-xs font-bold text-[#0F3E2E] underline">Refresh</button>
+          <SectionHeading open={historyShown} onToggle={() => setHistoryOpen(v => !v)} controls="srivari-coins-history">Coin history</SectionHeading>
+          <button type="button" onClick={load} className="max-lg:hidden text-xs font-bold text-[#0F3E2E] underline">Refresh</button>
         </div>
+        <div id="srivari-coins-history" className={historyShown ? '' : 'max-lg:hidden'}>
+        <button type="button" onClick={load} className="lg:hidden py-1 text-xs font-bold text-[#0F3E2E] underline">Refresh</button>
         {state.error ? <p role="alert" className="text-sm text-red-700">{state.error}</p>
           : state.loading ? <p className="text-sm text-stone-500">Loading…</p>
           : <CoinHistory rows={rows} />}
@@ -104,6 +131,7 @@ export default function SrivariCoins() {
             {showAll ? 'Show less' : `Show all ${history.length}`}
           </button>
         )}
+        </div>
       </div>
     </div>
   );
